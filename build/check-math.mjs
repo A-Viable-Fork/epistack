@@ -65,7 +65,7 @@ if (built) {
   const gradeByIdentity = new Map(built.receipt.grade_table.map((g) => [g.identity, g]));
   const theorems = props.filter((c) => c.kind === "theorem");
   const measurements = props.filter((c) => c.kind === "measurement");
-  ok(theorems.length === 9 && measurements.length === 10, `the 19 properties are entered (got ${theorems.length} theorem, ${measurements.length} measurement)`);
+  ok(theorems.length === 9 && measurements.length === 11, `the 20 properties are entered (got ${theorems.length} theorem, ${measurements.length} measurement)`);
   // the lattice theorems: grounded by the axioms (support risen to settled) and the exhaustion proof, at
   // the constitutive proof-floor. the recurrence and crossing measurements: lifted from the asserted
   // floor to the checked tier by the differential-test checking record. no grade is raised by hand; the
