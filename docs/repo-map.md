@@ -8,13 +8,14 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 234. Import edges: 507. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 236. Import edges: 515. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
 
 ### kernel
 
+- `kernel/analysis/alternatives.mjs` -> `kernel/schema/confidence.mjs`  *(kernel -> kernel)*
 - `kernel/analysis/characterized-gaps.mjs` -> `kernel/schema/confidence.mjs`  *(kernel -> kernel)*
 - `kernel/analysis/characterized-gaps.mjs` -> `kernel/schema/tables.mjs`  *(kernel -> kernel)*
 - `kernel/analysis/characterized-gaps.mjs` -> `kernel/store/decay.mjs`  *(kernel -> kernel)*
@@ -110,6 +111,7 @@ Nodes: 234. Import edges: 507. Runtime flow edges: 41. All import edges satisfy 
 - `api/governance-hash.js` -> `kernel/schema/canonical.mjs`  *(api -> kernel)*
 - `api/providers/local-management-provider.mjs` -> `api/fork.js`  *(api -> api)*
 - `api/providers/local-management-provider.mjs` -> `kernel/schema/type-hash.mjs`  *(api -> kernel)*
+- `api/providers/local-provider.mjs` -> `kernel/analysis/alternatives.mjs`  *(api -> kernel)*
 - `api/providers/local-provider.mjs` -> `kernel/analysis/characterized-gaps.mjs`  *(api -> kernel)*
 - `api/providers/local-provider.mjs` -> `kernel/analysis/reconciliation.mjs`  *(api -> kernel)*
 - `api/providers/local-provider.mjs` -> `kernel/analysis/robustness.mjs`  *(api -> kernel)*
@@ -157,6 +159,12 @@ Nodes: 234. Import edges: 507. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-algebra.mjs` -> `kernel/schema/records.mjs`  *(build -> kernel)*
 - `build/check-algebra.mjs` -> `kernel/schema/tables.mjs`  *(build -> kernel)*
 - `build/check-algebra.mjs` -> `kernel/store/state.mjs`  *(build -> kernel)*
+- `build/check-alternatives.mjs` -> `api/client-api.mjs`  *(build -> api)*
+- `build/check-alternatives.mjs` -> `api/providers/local-provider.mjs`  *(build -> api)*
+- `build/check-alternatives.mjs` -> `kernel/analysis/alternatives.mjs`  *(build -> kernel)*
+- `build/check-alternatives.mjs` -> `kernel/grounding/earned-grade.mjs`  *(build -> kernel)*
+- `build/check-alternatives.mjs` -> `kernel/schema/records.mjs`  *(build -> kernel)*
+- `build/check-alternatives.mjs` -> `kernel/schema/tables.mjs`  *(build -> kernel)*
 - `build/check-atlas.mjs` -> `build/covid-build.mjs`  *(build -> build)*
 - `build/check-atlas.mjs` -> `build/eggs-build.mjs`  *(build -> build)*
 - `build/check-atlas.mjs` -> `build/lhc-build.mjs`  *(build -> build)*

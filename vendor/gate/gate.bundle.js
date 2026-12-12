@@ -1850,6 +1850,7 @@ __M["local-provider"] = (function () {
   var { hashOf } = __M["canonical"];
   var { analyzeRobustness, analyzePresupposition } = __M["robustness"];
   var { characterizedGaps: kernelCharacterizedGaps } = __M["characterized-gaps"];
+  var { alternativesAssumed: kernelAlternativesAssumed } = __M["alternatives"];
   var { disagreements: kernelDisagreements } = __M["reconciliation"];
   var { leqWithinMode } = __M["confidence"];
   var { rejectCommentSupport } = __M["comment-guard"];
@@ -2011,7 +2012,16 @@ function createLocalProvider(snapshot) {
     return list;
   }
 
-  return { kind: "local", propose, read, robustness, gaps, characterizedGaps, reconciliations };
+  // alternativesAssumed(query): claims with two or more ungrouped supports and a declared grade above
+  //   asserted, which the earned-grade rule reads as alternatives (strongest-of). A reading, never a grade.
+  function alternativesAssumed(query) {
+    var list = kernelAlternativesAssumed(graph);
+    query = query || {};
+    if (query.identity) list = list.filter(function (a) { return a.identity === query.identity; });
+    return list;
+  }
+
+  return { kind: "local", propose, read, robustness, gaps, characterizedGaps, reconciliations, alternativesAssumed };
 }
 
   return { createLocalProvider };
@@ -2068,6 +2078,7 @@ function createRemoteProvider(config) {
     gaps: () => [], // a hosted provider would return the server's gap reading; the stub reports none
     characterizedGaps: () => [], // likewise the characterized gaps; the stub reports none
     reconciliations: () => [], // likewise the disagreements and their cruxes; the stub reports none
+    alternativesAssumed: () => [], // likewise the alternatives-assumed reading; the stub reports none
     read: () => [
       { identity: "remote-stub-identity", kind: "claim", statement: "(the hosted map would be read from " + (cfg.endpoint || "the remote endpoint") + ")", source_id: "remote", declared_grade: "asserted", earned_grade: "supported", in_force: true },
     ],
@@ -2122,6 +2133,9 @@ function createClientApi(provider) {
     // read the reconciliations: each contradicts-linked disagreement with its computed crux, obtained
     // the same way grounding and robustness are (Prompt 22). The crux is a candidate, not a verdict.
     reconciliations: (query) => (provider.reconciliations ? provider.reconciliations(query || {}) : []),
+    // read the claims whose ungrouped supports the earned-grade rule reads as alternatives (strongest-of)
+    // while the claim declares more than asserted (inbound docket IN-030). A reading, never a grade.
+    alternativesAssumed: (query) => (provider.alternativesAssumed ? provider.alternativesAssumed(query || {}) : []),
     // the self-describing vocabulary: what every grade, claim kind, and link kind means, plus the
     // declared-vs-earned concept. One source of truth; a client renders this, it never authors it.
     glossary: () => (provider.glossary ? provider.glossary() : kernelGlossary()),

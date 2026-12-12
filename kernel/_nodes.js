@@ -326,5 +326,10 @@ module.exports = [
         "to": "build/check-compute.mjs"
       }
     ]
+  },
+  {
+    "path": "kernel/analysis/alternatives.mjs",
+    "type": "kernel",
+    "group": "analysis"
   }
 ];

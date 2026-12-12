@@ -420,5 +420,9 @@ module.exports = [
   {
     "path": "build/check-doc-enums.mjs",
     "type": "build"
+  },
+  {
+    "path": "build/check-alternatives.mjs",
+    "type": "build"
   }
 ];

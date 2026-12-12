@@ -43,6 +43,9 @@ export function createClientApi(provider) {
     // read the reconciliations: each contradicts-linked disagreement with its computed crux, obtained
     // the same way grounding and robustness are (Prompt 22). The crux is a candidate, not a verdict.
     reconciliations: (query) => (provider.reconciliations ? provider.reconciliations(query || {}) : []),
+    // read the claims whose ungrouped supports the earned-grade rule reads as alternatives (strongest-of)
+    // while the claim declares more than asserted (inbound docket IN-030). A reading, never a grade.
+    alternativesAssumed: (query) => (provider.alternativesAssumed ? provider.alternativesAssumed(query || {}) : []),
     // the self-describing vocabulary: what every grade, claim kind, and link kind means, plus the
     // declared-vs-earned concept. One source of truth; a client renders this, it never authors it.
     glossary: () => (provider.glossary ? provider.glossary() : kernelGlossary()),
