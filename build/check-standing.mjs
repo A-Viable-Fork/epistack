@@ -136,5 +136,16 @@ ok(throws(() => outboundRecord({ outbound_id: "O1", destination: "upstream", art
 ok(throws(() => outboundRecord({ outbound_id: "O1", destination: "upstream", artifact_sha256: a, status: "sent", signed_off_by: "operator", sent_sha256: b })), "what is sent must be what was signed off");
 ok(outboundRecord({ outbound_id: "O1", destination: "upstream", artifact_sha256: a, status: "held" }).status === "held", "an outbound item starts held");
 
+console.log("\n[8] a landed file in another repository, at a commit (inbound docket IN-019)");
+{
+  const h = "c".repeat(64);
+  const here = makeSourceTable([{ source_id: "src:here", source_class: "dataset", rests_on: [], files: [{ path: "sources/one.txt", sha256: h }] }]).byId.get("src:here");
+  ok(JSON.stringify(here.files) === JSON.stringify([{ path: "sources/one.txt", sha256: h }]), "a files entry with no repository or commit keeps exactly its old shape");
+  const far = makeSourceTable([{ source_id: "src:far", source_class: "dataset", rests_on: [], files: [{ path: "works/x/source/a.txt", sha256: h, repository: "invented-owner/invented-library", commit: "0123abc" }] }]).byId.get("src:far");
+  ok(far.files[0].repository === "invented-owner/invented-library" && far.files[0].commit === "0123abc", "a files entry keeps the repository and commit it names");
+  ok(throws(() => makeSourceTable([{ source_id: "src:bad", source_class: "dataset", rests_on: [], files: [{ path: "a.txt", sha256: h, commit: "not a commit" }] }])), "a commit that is no hex object id is refused");
+  ok(throws(() => makeSourceTable([{ source_id: "src:bad2", source_class: "dataset", rests_on: [], files: [{ path: "a.txt", sha256: h, commit: "0123abc" }] }])), "a commit without the repository it is in is refused");
+}
+
 console.log("\n" + H + "\n" + (fails ? `check-standing: ${fails} FAILURE(S)` : "check-standing: OK") + "\n" + H);
 process.exit(fails ? 1 : 0);

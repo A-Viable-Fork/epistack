@@ -28,8 +28,14 @@ export function makeSourceTable(rows) {
     // the original's address and hash, and how deeply the source was read. Kept only when given.
     if (r.sha256 !== undefined) { if (!HEX64.test(r.sha256)) throw new Error(`source ${r.source_id}: sha256 must be 64 lowercase hex`); row.sha256 = r.sha256; }
     if (r.files !== undefined) {
-      if (!Array.isArray(r.files) || r.files.some((f) => !f || !f.path || !HEX64.test(f.sha256 || ""))) throw new Error(`source ${r.source_id}: files must be [{ path, sha256, method? }]`);
-      row.files = r.files.map((f) => ({ path: f.path, sha256: f.sha256, ...(f.method ? { method: f.method } : {}) }));
+      if (!Array.isArray(r.files) || r.files.some((f) => !f || !f.path || !HEX64.test(f.sha256 || ""))) throw new Error(`source ${r.source_id}: files must be [{ path, sha256, method?, repository?, commit? }]`);
+      // a landed file may live in another repository at a commit (inbound docket IN-019): both kept only when
+      // given, so no existing row changes; a commit names the repository it is in. The kernel still reads no file.
+      for (const f of r.files) {
+        if (f.commit !== undefined && !/^[0-9a-f]{7,64}$/.test(f.commit)) throw new Error(`source ${r.source_id}: a file's commit must be a hex object id`);
+        if (f.commit !== undefined && !f.repository) throw new Error(`source ${r.source_id}: a file's commit needs the repository it is in`);
+      }
+      row.files = r.files.map((f) => ({ path: f.path, sha256: f.sha256, ...(f.method ? { method: f.method } : {}), ...(f.repository ? { repository: f.repository } : {}), ...(f.commit ? { commit: f.commit } : {}) }));
     }
     if (r.original !== undefined) row.original = { ...r.original };
     if (r.read_depth !== undefined) { if (!READ_DEPTHS.includes(r.read_depth)) throw new Error(`source ${r.source_id}: bad read_depth ${r.read_depth}`); row.read_depth = r.read_depth; }
