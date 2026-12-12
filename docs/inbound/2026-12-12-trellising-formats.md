@@ -127,7 +127,7 @@ Functions are the command set's names: `paper.init`, `kernel.add`, `kernel.remov
 
 **Rulings it carries.** A paper starts with an empty table and no default preset; the person makes and saves presets, or imports one from a venue's or organization's rules [ruling: operator, 2026-12-11]. Every function, prose included, can be allowed or barred per actor, and a human alone must be able to do everything [ruling: operator, 2026-12-11].
 
-**Operator question Q4-1 (blocks enforcement).** What an empty cell means. Two readings meet both rulings: (a) an empty cell is `deny` for collaborator and model, and `allow` for the author, so a human alone can do everything and agents do nothing until a cell opens; (b) every empty cell is `deny`, the author included, except `permissions.set` for the author. Recommendation: (a), because (b) makes a fresh paper unusable until the author fills a row per function, which is a preset in disguise.
+**Q4-1, ruled 2026-12-12.** What an empty cell means. Two readings meet both rulings: (a) an empty cell is `deny` for collaborator and model, and `allow` for the author, so a human alone can do everything and agents do nothing until a cell opens; (b) every empty cell is `deny`, the author included, except `permissions.set` for the author. Recommendation: (a), because (b) makes a fresh paper unusable until the author fills a row per function, which is a preset in disguise. Ruled (a) [ruling: operator, 2026-12-12], on the Trellising side; Knowledge-Game `trellising/lib/permissions.mjs` follows it.
 
 ## TF-5. The link ledger
 
