@@ -65,6 +65,10 @@ kernel's table and a claim citing that work, rather than binding the authored cl
 directly to the ingested row's id. Wiring an authored claim's source_id straight to an ingested
 source_id is a small propose extension, specified and not built here.
 
+*Correction, 2026-12-12.* The propose extension is now built: a proposal names `source_id`, a row
+already in the table, and the claim rests on the ingested row itself; a bound receipt reports it as
+`proposed_source_id`, and `build/check-ingest.mjs` [6] holds the binding and both refusals.
+
 ## The named deferred depth
 
 - **Full-text parsing (GROBID and the like) is the deep connector, out of scope.** This connector is
