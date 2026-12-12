@@ -74,6 +74,10 @@ export const KINDS = {
     description: "discussion attached to a claim, a link, or another comment; never itself a claim and never citable as support, so a thread travels with the graph and moves no grade.",
     ceiling: "ungraded",
   },
+  attribution: {
+    description: "a claim that a source states a proposition under conditions, settled by reading the text against a receipt; it needs a locator and receipts, and it is a claim apart from the proposition, which it grounds only through a supports link a holder writes.",
+    ceiling: "checked",
+  },
 };
 
 // one entry per link kind the schema carries (kernel/schema/records.mjs LINK_KINDS), naming what
