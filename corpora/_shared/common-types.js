@@ -1,5 +1,5 @@
 // Role: the seed of the shared type subtree. Holds the type bundles for the kinds more than one kernel
-//   pins in common (measurement, forum, declaration, comment, attribution) and their content-address type-hashes, so
+//   pins in common (measurement, forum, declaration, comment, attribution, question) and their content-address type-hashes, so
 //   a case that uses a common kind references the shared hash here rather than minting its own meaning
 //   for it. This is the data a kernel reads to declare which shared types it adopts.
 // Contract: exports COMMON_BUNDLES (kind -> bundle), COMMON_TYPE_HASHES (kind -> hex hash) and COMMON_ADMISSION
@@ -20,6 +20,10 @@
 //   locator and receipts (COMMON_ADMISSION, read by the gate's WF-ADMISSION). The bundle keeps the fixed
 //   four-field shape, so the hash pins kind and ceiling and the admission requirement travels beside it;
 //   build/check-attribution.mjs holds both.
+// The question kind (inbound docket IN-011, ruled 2026-12-12 Q6): an open question, at the lattice floor like
+//   comment, so it grounds nothing and earns ungraded whatever supports it. A claim that becomes, or partly
+//   becomes, a question says so with a `becomes` link (records.mjs LINK_KINDS), whose optional `part` names
+//   the part; no grade fold reads it (build/check-question.mjs).
 "use strict";
 
 // the common kind bundles: the kind, its ceiling, and the (here empty) rule and atlas footings that
@@ -31,6 +35,7 @@ const COMMON_BUNDLES = {
   declaration: { kind: "declaration", ceiling: "constitutive", compatibility_rule_id: null, atlas_refs: [] },
   comment: { kind: "comment", ceiling: "ungraded", compatibility_rule_id: null, atlas_refs: [] },
   attribution: { kind: "attribution", ceiling: "checked", compatibility_rule_id: null, atlas_refs: [] },
+  question: { kind: "question", ceiling: "ungraded", compatibility_rule_id: null, atlas_refs: [] },
 };
 
 // the type-hashes over those bundles (build/check-type-hash.mjs verifies each equals hashTypeBundle).
@@ -40,6 +45,7 @@ const COMMON_TYPE_HASHES = {
   declaration: "354cba45e263a9788064fbf35d71d8506dd93ddf8c35b092ba606e5c2cc3b1bd",
   comment: "2a9e3db197c0eb335140a53e384059547817fe1b5f8918d64adb533581432bef",
   attribution: "ac6cb91d3ab092022be35439982decfda8c5f8a5d690c31f0581052c31c4c64f",
+  question: "ade94c7f478011506c81e4ac85e31bc4ce147deceb8b96043fa44d33335eab63",
 };
 
 // the fields an entry of a common kind must carry, copied by an adopting kernel into its kind row's

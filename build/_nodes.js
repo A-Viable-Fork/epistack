@@ -436,5 +436,9 @@ module.exports = [
   {
     "path": "build/check-federation-profile.mjs",
     "type": "build"
+  },
+  {
+    "path": "build/check-question.mjs",
+    "type": "build"
   }
 ];

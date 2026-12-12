@@ -494,7 +494,11 @@ __M["records"] = (function () {
 // graph and moves no grade. The dedicated check is kernel/gate/comment-guard.mjs, gate-adjacent
 // because the schema here has no rules field to carry a per-kind link-role restriction (see its
 // own header note and docs/sorry-ledger.md, the rules-vocabulary seam).
-const LINK_KINDS = ["supports", "depends-on", "contradicts", "refines", "restatement", "undercut", "comments-on", "replies-to"];
+// becomes (inbound docket IN-011, ruled 2026-12-12 Q6): a claim that becomes, or partly becomes, an open
+// question; an optional `part` names the part. Like the comment links it enters no grade fold.
+// A `role` on any link (precedent, illustration, foil, falsifier, critique, or a community's own word) is an
+// extension: hashed with the link, read by no fold, and leaving the link's identity unchanged (IN-012).
+const LINK_KINDS = ["supports", "depends-on", "contradicts", "refines", "restatement", "undercut", "comments-on", "replies-to", "becomes"];
 const METHOD_CLASSES = ["replication", "derivation-audit", "data-audit", "direct-measurement"];
 const INDEPENDENCE = ["distinct-party", "self"];
 const BINDING_RESOLUTIONS = ["bound", "bound-superseded", "unresolved"];
@@ -594,12 +598,14 @@ function claimRecord(raw) {
 }
 
 // ---- the link record (Section 2) ----
-const LINK_FIELDS = ["identity", "link_kind", "from_identity", "to_identity", "support_group", "source_id", "contributor_id", "declared_grade", "checking_records"];
+const LINK_FIELDS = ["identity", "link_kind", "from_identity", "to_identity", "support_group", "part", "source_id", "contributor_id", "declared_grade", "checking_records"];
 function linkRecord(raw) {
   if (!LINK_KINDS.includes(raw.link_kind)) throw new Error(`link: bad link_kind ${raw.link_kind}`);
   const from_identity = req(raw.from_identity, "link: from_identity required");
   const to_identity = req(raw.to_identity, "link: to_identity required");
   if (raw.support_group !== undefined && raw.link_kind !== "supports") throw new Error("link: support_group present only on supports links");
+  if (raw.part !== undefined && raw.link_kind !== "becomes") throw new Error("link: part present only on becomes links");
+  if (raw.part !== undefined && (typeof raw.part !== "string" || !normalizeString(raw.part))) throw new Error("link: part, when given, is a non-empty statement");
   const identity = computeLinkIdentity(raw.link_kind, from_identity, to_identity);
   const declared_grade = grade(raw.declared_grade, "link.declared_grade");
   const checks = (raw.checking_records || []).map(checkingRecord);
@@ -613,11 +619,12 @@ function linkRecord(raw) {
     declared_grade: canonicalize(declared_grade),
   };
   if (raw.support_group !== undefined) declared.support_group = canonicalize(raw.support_group);
+  if (raw.part !== undefined) declared.part = canonicalize(normalizeString(raw.part));
   if (raw.checking_records !== undefined) declared.checking_records = canonicalize(checks.map((c) => c.canonical), "child");
   const { canonical, hash } = finalize(declared, extensionsOf(raw, LINK_FIELDS));
   return {
     record_type: "link", identity, link_kind: raw.link_kind, from_identity, to_identity,
-    support_group: raw.support_group, source_id: raw.source_id, contributor_id: raw.contributor_id,
+    support_group: raw.support_group, ...(raw.part !== undefined ? { part: normalizeString(raw.part) } : {}), source_id: raw.source_id, contributor_id: raw.contributor_id,
     declared_grade, checking_records: checks, canonical, hash,
   };
 }
