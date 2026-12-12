@@ -1197,8 +1197,8 @@
       "path": "build/emit-snapshot.mjs",
       "type": "build",
       "group": null,
-      "role": "the standalone snapshot emit. Writes the kernel snapshot { state, sources, kinds } that vendor-kernel.mjs already stages for inlining as a fetchable <id>.snapshot.json, so a fat client loads a community's kernel from static hosting and runs the REAL gate on device through createLocalProvider. This exposes what the build already computes; it touches no gate, grounding, or crossing, and reimplements no staging.",
-      "contract": "`node build/emit-snapshot.mjs <id> [outfile]` writes <id>.snapshot.json (or outfile): { kernel_id, snapshot_hash, state, sources, kinds }. Build layer (may use node builtins); reuses vendorKernel for the staged object and the one named hash for snapshot_hash. emitSnapshot(id) is exported for the oracle. Returns { dest, snapshot, kernel_id, snapshot_hash }."
+      "role": "the standalone snapshot emit. Writes the kernel snapshot { state, sources, kinds } that vendor-kernel.mjs stages, as a fetchable <id>.snapshot.json, so a fat client runs the REAL gate on device through createLocalProvider. Touches no gate, grounding or crossing; reimplements no staging.",
+      "contract": "`node build/emit-snapshot.mjs <id> [outfile]` writes { kernel_id, snapshot_hash, gate, state, sources, kinds }. emitSnapshot(id) returns { dest, snapshot, kernel_id, snapshot_hash }. gate is gateIdentity(): { kernel_hash, kernel_files, commit }; kernel_hash is sha256 over every kernel/ file's path and content hash, sorted by path; commit is HEAD when kernel/ is clean, else null."
     },
     {
       "path": "build/check-contribution.mjs",

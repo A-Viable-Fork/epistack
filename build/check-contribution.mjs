@@ -8,11 +8,12 @@
 //   loudly, never repaired); a bundle asserts gate passage, never admission; the snapshot hash verifies
 //   against content. The end-to-end proof is that a static file on any host is a working kernel.
 "use strict";
-import { readFileSync, unlinkSync, existsSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, unlinkSync, existsSync, rmSync, mkdtempSync, cpSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { exportContribution, importContribution, contributionId } from "../api/contribution.js";
-import { emitSnapshot, verifySnapshot } from "./emit-snapshot.mjs";
+import { emitSnapshot, verifySnapshot, verifyGate, gateIdentity } from "./emit-snapshot.mjs";
 import { claimRecord, linkRecord } from "../kernel/schema/records.mjs";
 import { createLocalProvider } from "../api/providers/local-provider.mjs";
 import { createClientApi } from "../api/client-api.mjs";
@@ -117,6 +118,26 @@ console.log("\n[6] snapshot hash verifies against content");
   const mutated = JSON.parse(JSON.stringify(parsed));
   mutated.kinds.push({ kind: "smuggled", ceiling: "constitutive" });
   ok(!verifySnapshot(mutated).ok, "a mutated snapshot fails hash verification");
+}
+
+// --- 7. the snapshot names the gate that produced it; a changed gate shows a new identity ---
+console.log("\n[7] the snapshot names its gate");
+{
+  const parsed = JSON.parse(readFileSync(emitted.dest, "utf8"));
+  const g = parsed.gate || {};
+  ok(typeof g.kernel_hash === "string" && /^[0-9a-f]{64}$/.test(g.kernel_hash) && g.kernel_files > 0, `the snapshot carries a gate record (kernel_hash ${String(g.kernel_hash).slice(0, 12)}, ${g.kernel_files} kernel files)`);
+  ok(verifyGate(parsed, ROOT).ok, "the gate record matches the kernel/ this repository holds");
+  ok(verifySnapshot(parsed).ok, "the gate record sits outside the hashed content, so snapshot_hash still verifies");
+  const forged = JSON.parse(JSON.stringify(parsed));
+  forged.gate.kernel_hash = "0".repeat(64);
+  ok(!verifyGate(forged, ROOT).ok, "a snapshot naming another gate fails the gate check");
+  const tmp = mkdtempSync(join(tmpdir(), "gate-"));
+  cpSync(join(ROOT, "kernel"), join(tmp, "kernel"), { recursive: true });
+  const before = gateIdentity(tmp).kernel_hash;
+  const gateFile = join(tmp, "kernel", "gate", "gate.mjs");
+  writeFileSync(gateFile, readFileSync(gateFile, "utf8") + "\n// one changed byte\n");
+  ok(before === g.kernel_hash && gateIdentity(tmp).kernel_hash !== before, "a copied kernel reports the same gate hash, and one changed byte in the gate gives a new one");
+  rmSync(tmp, { recursive: true, force: true });
 }
 
 // clean up: neither the check-only snapshot nor vendor-kernel's staging file is a committed artifact.
