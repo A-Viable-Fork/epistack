@@ -40,7 +40,7 @@ const operations = [
   // ---- the earned-grade operations: grounded at the checked tier by differential testing ----
   {
     op: "earnedGrade", file: "kernel/grounding/earned-grade.mjs", fn: "earnedGrade",
-    claims: ["thm.earned-recurrence", "thm.settled-not-inherited", "thm.earned-linear", "thm.determinism"],
+    claims: ["thm.earned-recurrence", "thm.settled-not-inherited", "thm.earned-linear", "thm.determinism", "thm.leaf-monotone"],
     tier: "checked", oracle: DIFF,
     hash: "32e08b53cfb591ee4edc05a7d3d7ce5358f187cb45042e8352fb4fdf8e974d71",
   },

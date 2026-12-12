@@ -219,6 +219,35 @@ console.log("\n[9] thm.untyped-floor: an unpinned crossing arrives untyped; a sa
   ok(crossingStatus("derivation", lhc, forked) === "native", "after covid forks and adopts the hash, the derivation crossing is native: the fork restores standing");
 }
 
+console.log("\n[10] thm.leaf-monotone: with the structure fixed, raising one support's grade never lowers the earned grade");
+{
+  // after a consumer's search over 432 fixed structures (inbound docket IN-031), extended to three and four groups, which it left out.
+  // A leaf is one support's own earned grade or its link's declared grade; the structure (groups, footprints,
+  // basis, ceiling) stays fixed. "Never lower" is read on the total order the robustness reading uses.
+  const total = (p) => { const r = collapsedRank(p) * 10; return p === "independently-rechecked" ? r + 2 : p === "checked" ? r + 1 : r; };
+  const up = (g) => COLL[Math.min(COLL.indexOf(g) + 1 + Math.floor(rnd() * 2), COLL.length - 1)];
+  let bad = null, trials = 0, groupsSeen = new Set();
+  for (let t = 0; t < TRIALS && !bad; t++) {
+    const n = 1 + Math.floor(rnd() * 6);
+    const supports = [];
+    for (let i = 0; i < n; i++) supports.push({
+      group: rnd() < 0.8 ? pick(["gA", "gB", "gC", "gD"]) : null, linkGrade: pick(COLL), supportEarned: pick(COLL),
+      footprint: [pick(["s1", "s2", "s3"])], linkIdentity: "M" + i + "_" + t,
+    });
+    groupsSeen.add(new Set(supports.map((s) => s.group == null ? s.linkIdentity : s.group)).size);
+    const ceiling = pick(CEILINGS), constitutive = rnd() < 0.1;
+    const checkingRecords = rnd() < 0.3 ? [{ independence: "distinct-party" }] : [];
+    const base = earnedGrade({ ceiling, constitutive, checkingRecords, supports }).earned;
+    const i = Math.floor(rnd() * n), field = rnd() < 0.5 ? "supportEarned" : "linkGrade";
+    const raised = supports.map((s, k) => (k === i ? { ...s, [field]: up(s[field]) } : s));
+    const after = earnedGrade({ ceiling, constitutive, checkingRecords, supports: raised }).earned;
+    trials++;
+    if (total(after) < total(base)) bad = { supports, i, field, ceiling, constitutive, checkingRecords, base, after };
+  }
+  ok(groupsSeen.has(3) && groupsSeen.has(4), `the generated structures include three and four groups (${[...groupsSeen].sort().join(", ")} seen)`);
+  ok(!bad, bad ? `raising a leaf lowered the grade: ${JSON.stringify(bad)}` : `raising one leaf never lowered the earned grade over ${trials} random structures`);
+}
+
 console.log("\n" + H);
 if (fails === 0) console.log("verified by differential testing: the earned-grade recurrence, contamination, and crossing properties agree with the code over the trials. The checked tier, honestly below a proof.");
 console.log(fails === 0 ? "check-math-differential: OK" : `check-math-differential: ${fails} FAILURE(S)`);
