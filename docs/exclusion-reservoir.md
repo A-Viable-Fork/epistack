@@ -19,6 +19,7 @@ reactivation condition is a kill you cannot revisit. Seeded from the exclusion r
 | A global mutable store for graph or UI state | hidden state (T0-3) | never |
 | Bundling that minifies or obfuscates the submission source | the source is the forkable artifact and a judge may read it | never for the submission build; a separate minified build is fine if the readable one stays the deliverable |
 | Re-deriving a primitive in the engine to avoid a citation | breaks the decomposition floor (T1-2) | never |
+| A holder's declared grade below its earned grade capping what it transmits, across a crossing or along a support (IN-032) [ruling: operator, 2026-12-12, Q10] | transmitting what recomputation confirms advertises nothing, so the contamination rule has nothing to forbid; the transfer and the in-store fold already agree on this | a case where a holder's modesty carries information recomputation cannot reach (a reason held outside the graph); until then modesty is shown beside the grade as a reading |
 
 The "Computed perturbation in v1" row is **discharged** (Prompt 21). Both reactivation conditions are
 now met. The rule audit exists and is asserted mechanically in `build/check-perturb.mjs`: the
