@@ -330,6 +330,12 @@ argument, not in the corpus (they carry no gate node), and their repo-path refer
 | `docs/submission-overview.md` | the submission's first page: the approachable, judges-facing overview of EpiStack and The Knowledge Game, the six critiques and their counterexamples, the protocol in a paragraph, the community layer, the app, and the two reader paths; deliberately front-matter-free (outward-facing, usable verbatim as the competition-form overview), excluded from the argument graph like the generated repo map. Now framed downstream of the minimum constitution: the opening and each critique lead read the six pairs as regime-evidence, not attacks |
 | `docs/the-minimum-constitution.md` | the submission's first read (the frame the reading paths inherit): what EpiStack is, why trust-in-producer was a well-calibrated basis whose regime shifted, why rebasing rather than reinforcement follows (the Ashby variety argument), and why the fixed/free boundary falls at structural versus semantic attenuation, read off the contract and parameters registers. Affirmative, regime-conditional; the README's judge entry and the prose home of the self-kernel's minimum-constitution thesis (`self.thesis.minimum-constitution`) |
 
+## docs/inbound/ (dated notes from other repositories and sessions, proposals until intake rules)
+
+| file | role |
+|---|---|
+| `docs/inbound/2026-12-12-trellising-formats.md` | the Trellising build's proposal: a document record type (document, parts, units, summaries, order, with glyph derived from the gate result and mark, never stored, per Knowledge-Game SK-31) and four paper-level formats (kernel pack, paper bank, permission table, link ledger), each with an id TF-1 to TF-6 and its operator questions; generation, nothing built |
+
 ## root tooling
 
 | file | role |
