@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 239,
-  "edgeCount": 575,
+  "nodeCount": 241,
+  "edgeCount": 579,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -71,7 +71,7 @@
       "type": "kernel",
       "group": "composition",
       "role": "the grounding profiles (composition spec, record 7). A read, never a mutation: input is a store at a state, output is a profile record. The two shapes differ deliberately. A domain store answers \"what floors am I standing on\": its floor distribution (the settled tier, where v3 records the measurement/proof/declaration floors as its settled positions) and its forum distribution. A composite store answers \"how much of me is inherited ground and how much is my own forum\": its cited grounding by inherited grade, its forum residents, the health of its citations, and the condition of its frame layer.",
-      "contract": "domainProfile(store), compositeProfile(store, ctx). Pure, ESM; kernel imports kernel."
+      "contract": "domainProfile(store), compositeProfile(store, ctx), federationProfile(members). Pure, ESM; kernel imports kernel."
     },
     {
       "path": "kernel/composition/algebra.mjs",
@@ -457,6 +457,13 @@
       "group": null,
       "role": "the subscription interface: notify a consumer when something it relies on changes (a cited claim withdrawn, a gap closed, a grounding lowered).",
       "contract": "STUB [3.2] Stage 3, specified not built."
+    },
+    {
+      "path": "api/federation-read.mjs",
+      "type": "api",
+      "group": null,
+      "role": "the federation read on the membrane (status ledger [3.3], inbound docket IN-042): the per-member grounding profile across a running federation, so a client or a pack reads where each member stands (empirical floor, constitutive floor, forum) without touching the kernel.",
+      "contract": "readFederationProfile(members) -> [member profile], members an array or a map of stores { store_id, state, tables }. ESM; api imports kernel only."
     },
     {
       "path": "corpora/_primitives/primitives.js",
@@ -1523,6 +1530,13 @@
       "contract": "`node build/check-stance.mjs` exits non-zero on any failure. Invented fixtures; imports the kernel."
     },
     {
+      "path": "build/check-federation-profile.mjs",
+      "type": "build",
+      "group": null,
+      "role": "the oracle for the per-member grounding profile across a running federation (status ledger [3.3], inbound docket IN-042): over the bottom-up federation's four members (corpora/federation/), the read through the api counts each member's claims by where they stand, agrees with each member's own domain profile, moves no state, and reads in a fixed order.",
+      "contract": "`node build/check-federation-profile.mjs` exits non-zero on any failure. Builds the federation through build/bottomup-build.mjs; the corpus is not touched."
+    },
+    {
       "path": "docs/document-style-guide.md",
       "type": "doc",
       "group": null,
@@ -2304,6 +2318,13 @@
     {
       "from": "api/contribution.js",
       "to": "kernel/schema/records.mjs",
+      "type": "imports",
+      "fromLayer": "api",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "api/federation-read.mjs",
+      "to": "kernel/composition/profiles.mjs",
       "type": "imports",
       "fromLayer": "api",
       "toLayer": "kernel"
@@ -3427,6 +3448,27 @@
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "build"
+    },
+    {
+      "from": "build/check-federation-profile.mjs",
+      "to": "build/bottomup-build.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "build"
+    },
+    {
+      "from": "build/check-federation-profile.mjs",
+      "to": "api/federation-read.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "api"
+    },
+    {
+      "from": "build/check-federation-profile.mjs",
+      "to": "kernel/composition/profiles.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
     },
     {
       "from": "build/check-fork-contest.mjs",

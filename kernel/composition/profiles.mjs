@@ -5,11 +5,12 @@
 //   composite store answers "how much of me is inherited ground and how much is my own forum": its
 //   cited grounding by inherited grade, its forum residents, the health of its citations, and the
 //   condition of its frame layer.
-// Contract: domainProfile(store), compositeProfile(store, ctx). Pure, ESM; kernel imports kernel.
+// Contract: domainProfile(store), compositeProfile(store, ctx), federationProfile(members). Pure, ESM; kernel
+//   imports kernel.
 // Invariant: a profile computes nothing new about grades; it reads the derived grade (domain) and the
 //   record-2 composite grade (composite), and counts. No ranking, no ordering by importance.
 "use strict";
-import { tierOf } from "../schema/confidence.mjs";
+import { tierOf, modeOf } from "../schema/confidence.mjs";
 import { derivedGrade } from "../store/decay.mjs";
 import { isStale } from "./transfer.mjs";
 import { frameOrphaned } from "./framing.mjs";
@@ -65,3 +66,20 @@ export function compositeProfile(store, ctx = {}) {
     framing_in_force: { in_force: framing_in_force, frame_orphaned_dependents },
   };
 }
+
+// the per-member read across a running federation (status ledger [3.3], inbound docket IN-042): each member's
+// domain profile, with its claims counted by where they stand, on the empirical floor, on the constitutive
+// floor, or in the forum. A mathematics kernel reads almost all floor, a policy kernel mostly forum. Counts,
+// never a ranking; members are read in store-id order, each under its own tables.
+export function federationProfile(members) {
+  const list = Array.isArray(members) ? members : Object.values(members || {});
+  return list.slice().sort((a, b) => (a.store_id < b.store_id ? -1 : a.store_id > b.store_id ? 1 : 0)).map((m) => {
+    const p = domainProfile(m);
+    const count = (d, pred) => Object.entries(d).filter(([g]) => pred(g)).reduce((n, [, k]) => n + k, 0);
+    const empirical = count(p.floor_distribution, (g) => modeOf(g) === "empirical");
+    const constitutive = count(p.floor_distribution, (g) => modeOf(g) === "constitutive");
+    const forum = count(p.forum_distribution, () => true);
+    return { ...p, record_type: "federation-member-profile", claims: empirical + constitutive + forum, empirical_floor: empirical, constitutive_floor: constitutive, forum };
+  });
+}
+

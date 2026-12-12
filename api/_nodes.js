@@ -80,5 +80,9 @@ module.exports = [
   {
     "path": "api/subscribe.js",
     "type": "api"
+  },
+  {
+    "path": "api/federation-read.mjs",
+    "type": "api"
   }
 ];
