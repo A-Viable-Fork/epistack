@@ -432,5 +432,9 @@ module.exports = [
   {
     "path": "build/check-stance.mjs",
     "type": "build"
+  },
+  {
+    "path": "build/check-federation-profile.mjs",
+    "type": "build"
   }
 ];

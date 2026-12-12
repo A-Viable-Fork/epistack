@@ -8,7 +8,7 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 239. Import edges: 534. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 241. Import edges: 538. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
@@ -108,6 +108,7 @@ Nodes: 239. Import edges: 534. Runtime flow edges: 41. All import edges satisfy 
 - `api/contest.js` -> `kernel/schema/records.mjs`  *(api -> kernel)*
 - `api/contribution.js` -> `kernel/schema/canonical.mjs`  *(api -> kernel)*
 - `api/contribution.js` -> `kernel/schema/records.mjs`  *(api -> kernel)*
+- `api/federation-read.mjs` -> `kernel/composition/profiles.mjs`  *(api -> kernel)*
 - `api/fork.js` -> `kernel/schema/canonical.mjs`  *(api -> kernel)*
 - `api/fork.js` -> `kernel/schema/type-hash.mjs`  *(api -> kernel)*
 - `api/governance-hash.js` -> `kernel/schema/canonical.mjs`  *(api -> kernel)*
@@ -274,6 +275,9 @@ Nodes: 239. Import edges: 534. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-eggs.mjs` -> `kernel/composition/transfer.mjs`  *(build -> kernel)*
 - `build/check-eggs.mjs` -> `kernel/composition/vocabulary.mjs`  *(build -> kernel)*
 - `build/check-eggs.mjs` -> `kernel/schema/confidence.mjs`  *(build -> kernel)*
+- `build/check-federation-profile.mjs` -> `api/federation-read.mjs`  *(build -> api)*
+- `build/check-federation-profile.mjs` -> `build/bottomup-build.mjs`  *(build -> build)*
+- `build/check-federation-profile.mjs` -> `kernel/composition/profiles.mjs`  *(build -> kernel)*
 - `build/check-fork-contest.mjs` -> `api/contest.js`  *(build -> api)*
 - `build/check-fork-contest.mjs` -> `api/fork.js`  *(build -> api)*
 - `build/check-fork-contest.mjs` -> `build/adoption.mjs`  *(build -> build)*
