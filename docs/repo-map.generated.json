@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
   "nodeCount": 242,
-  "edgeCount": 588,
+  "edgeCount": 589,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -15,7 +15,7 @@
       "type": "kernel",
       "group": "analysis",
       "role": "the characterized-gap reading (Prompt 18). A characterized gap is the honest unit of progress made first-class: a claim in the open line whose ceiling is a floor, held at the grade its support delivers, carrying a closing condition that names the one measurement, proof, or direct study that would ground it. It is not a new mode; it is an ordinary open-line claim with a floor ceiling (a real debt) plus the sorry as a first-class field. This reading lists them as their own category and distinguishes three claims that look similar at low grade: a characterized gap (a debt with its closing condition), a bare assertion (low, nothing owed named), and a settled claim (at its ceiling, nothing owed).",
-      "contract": "characterizedGaps(graph) -> [gap]; characterization(graph, identity) -> one of \"characterized-gap\" | \"bare-assertion\" | \"settled\" | \"unknown\". graph = { entries, links, tables:{sourceTable, kindTable} }. Pure, deterministic; ESM, kernel imports only kernel."
+      "contract": "characterizedGaps(graph) -> [gap]; characterization(graph, identity) -> one of \"characterized-gap\" | \"bare-assertion\" | \"settled\" | \"unknown\". graph = { entries, links, tables, rulingRecords? }; a typed gap adds blocks_release and discharged_by. Pure, deterministic; ESM, kernel imports only kernel."
     },
     {
       "path": "kernel/analysis/robustness.mjs",
@@ -4432,6 +4432,13 @@
     {
       "from": "build/check-standing.mjs",
       "to": "kernel/store/decay.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-standing.mjs",
+      "to": "kernel/analysis/characterized-gaps.mjs",
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "kernel"

@@ -14,7 +14,8 @@ import { hashBytes } from "../kernel/schema/canonical.mjs";
 import { decide } from "../kernel/gate/gate.mjs";
 import { genesis, makeState } from "../kernel/store/state.mjs";
 import { apply } from "../kernel/store/apply.mjs";
-import { storeViewOf } from "../kernel/store/decay.mjs";
+import { storeViewOf, derivedGrade } from "../kernel/store/decay.mjs";
+import { characterizedGaps } from "../kernel/analysis/characterized-gaps.mjs";
 
 let fails = 0;
 const ok = (c, m) => { console.log(`${c ? "  ok  " : " FAIL "} ${m}`); if (!c) fails++; };
@@ -145,6 +146,31 @@ console.log("\n[8] a landed file in another repository, at a commit (inbound doc
   ok(far.files[0].repository === "invented-owner/invented-library" && far.files[0].commit === "0123abc", "a files entry keeps the repository and commit it names");
   ok(throws(() => makeSourceTable([{ source_id: "src:bad", source_class: "dataset", rests_on: [], files: [{ path: "a.txt", sha256: h, commit: "not a commit" }] }])), "a commit that is no hex object id is refused");
   ok(throws(() => makeSourceTable([{ source_id: "src:bad2", source_class: "dataset", rests_on: [], files: [{ path: "a.txt", sha256: h, commit: "0123abc" }] }])), "a commit without the repository it is in is refused");
+}
+
+console.log("\n[9] gap typing: a ruling closes a gap, and a gap may block release (inbound docket IN-014, ruled Q7)");
+{
+  const KT = makeKindTable([{ kind: "measurement", ceiling: "checked" }]);
+  const ST = makeSourceTable([{ source_id: "src:one", source_class: "dataset", rests_on: [] }]);
+  const gapClaim = (cc) => claimRecord({ kind: "measurement", statement: "an invented claim held as a gap", source_id: "src:one", contributor_id: "lab", declared_grade: "asserted", closing_condition: cc });
+  const older = gapClaim({ condition_kind: "measurement-on-the-system", target: "an invented measurement" });
+  ok(older.canonical.closing_condition.blocks_release === undefined && older.canonical.closing_condition.party === undefined, "a closing condition with neither new field keeps its old canonical shape");
+  const byRuling = gapClaim({ condition_kind: "ruling", target: "whether the invented threshold is the one to use", party: "operator", blocks_release: true });
+  ok(byRuling.closing_condition.condition_kind === "ruling" && byRuling.closing_condition.party === "operator" && byRuling.closing_condition.blocks_release === true, "a ruling closing kind names the party whose ruling discharges it, and may block release");
+  ok(throws(() => gapClaim({ condition_kind: "measurement-on-the-system", target: "x", blocks_release: "yes" })), "blocks_release is true or false");
+  ok(gapClaim({ condition_kind: "proof", target: "x", blocks_release: false }).closing_condition.blocks_release === false, "blocks_release false is kept when given");
+  const graph = (rulings) => ({ entries: [byRuling], links: [], tables: { sourceTable: ST, kindTable: KT }, rulingRecords: rulings });
+  const open = characterizedGaps(graph([]))[0];
+  ok(open && open.blocks_release === true && open.discharged_by === null, "an undischarged ruling gap is listed, marked as blocking release");
+  const r1 = rulingRecord({ claim_identity: byRuling.identity, by_party: "someone-else", date: "2026-12-12", ruling: "an invented ruling" });
+  ok(characterizedGaps(graph([r1]))[0].discharged_by === null, "a ruling by a party the condition does not name discharges nothing");
+  const r2 = rulingRecord({ claim_identity: byRuling.identity, by_party: "operator", date: "2026-12-12", ruling: "an invented ruling" });
+  const closed = characterizedGaps(graph([r2]))[0];
+  ok(closed && closed.discharged_by === "operator", "a ruling by the named party discharges the gap");
+  const st = apply(genesis(), { entries: [byRuling], links: [], applied_contribution_hash: "H", receipt_reference: "R" });
+  ok(derivedGrade(st, byRuling.identity, { sourceTable: ST, kindTable: KT }) === "asserted" && closed.earned_grade === open.earned_grade, "discharging raises nothing: the grade is still recomputed from supports");
+  const older2 = characterizedGaps({ entries: [older], links: [], tables: { sourceTable: ST, kindTable: KT } })[0];
+  ok(older2 && older2.blocks_release === undefined && older2.discharged_by === undefined, "a gap with no new field reads as before");
 }
 
 console.log("\n" + H + "\n" + (fails ? `check-standing: ${fails} FAILURE(S)` : "check-standing: OK") + "\n" + H);

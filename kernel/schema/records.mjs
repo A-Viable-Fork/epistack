@@ -33,7 +33,7 @@ const INDEPENDENCE = ["distinct-party", "self"];
 const BINDING_RESOLUTIONS = ["bound", "bound-superseded", "unresolved"];
 const PRESENT_IN = ["a-only", "b-only", "both-different-grouping"];
 const CONDITION_KINDS = ["entry-of-kind", "entry-at-grade", "citation-into-class"];
-const CLOSING_CONDITION_KINDS = ["measurement-on-the-system", "proof", "direct-study"];
+const CLOSING_CONDITION_KINDS = ["measurement-on-the-system", "proof", "direct-study", "ruling"];
 const VERDICTS = ["shared", "disjoint"];
 
 const req = (v, msg) => { if (v === undefined || v === null || v === "") throw new Error(msg); return v; };
@@ -86,7 +86,7 @@ export function checkingRecord(raw) {
 // ---- the closing-condition record (Prompt 18) ----
 // The sorry made a first-class field: on a claim honestly held as a characterized gap, the specific
 // thing that would ground it. Mirrors the reinstatement condition on a withdrawn claim: a typed
-// record naming the missing measurement, proof, or direct study, with the target described. It does
+// record naming the missing measurement, proof, direct study, or ruling, with the target described. It does
 // not enter the claim's identity (identity is kind + statement), only its record.
 export function closingCondition(raw) {
   if (!CLOSING_CONDITION_KINDS.includes(raw.condition_kind)) throw new Error(`closing condition: bad condition_kind ${raw.condition_kind}`);
@@ -95,6 +95,14 @@ export function closingCondition(raw) {
     target: normalizeString(String(req(raw.target, "closing condition: target (what must be produced) required"))),
   };
   if (raw.system !== undefined) c.system = normalizeString(String(raw.system)); // the specific system a measurement/study is on
+  // gap typing (inbound docket IN-014, ruled 2026-12-12 Q7): a gap a person's decision discharges is of kind
+  // "ruling", and may name the party whose ruling ([5.4]) discharges it; any gap may mark whether it blocks a
+  // release. Both kept only when given, so no existing closing condition changes; neither moves a grade.
+  if (raw.party !== undefined) c.party = normalizeString(String(raw.party));
+  if (raw.blocks_release !== undefined) {
+    if (typeof raw.blocks_release !== "boolean") throw new Error("closing condition: blocks_release must be true or false");
+    c.blocks_release = raw.blocks_release;
+  }
   return c;
 }
 
