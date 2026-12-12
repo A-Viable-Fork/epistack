@@ -112,6 +112,20 @@ console.log("\n[4b] one authority root per model family (inbound docket IN-034, 
   ok(/one `authority_root` per model family/.test(doc), "the convention is stated in docs/extending-the-kernel.md");
 }
 
+console.log("\n[4c] a book is a source class outside the canonical-root rule (inbound docket IN-017, ruled Q8)");
+{
+  const books = makeSourceTable([
+    { source_id: "book:invented", source_class: "book", rests_on: [] },
+    { source_id: "lit:classic", source_class: "peer-reviewed", rests_on: [] },
+    { source_id: "audit:one", source_class: "institutional-report", rests_on: [] },
+    { source_id: "audit:two", source_class: "institutional-report", rests_on: [] },
+  ]);
+  const onBooks = (checks) => ownBasis({ checkingRecords: resolveChecks(checks, { contributorId: "lab", sourceTable: books, partyTable: parties }) });
+  ok(books.byId.get("book:invented").source_class === "book", "a source row may be of class book");
+  ok(onBooks([cite("party-a", ["audit:one", "lit:classic"]), cite("party-b", ["audit:two", "lit:classic"])]) === "independently-rechecked", "two audits sharing canonical peer-reviewed literature stay independent, as before");
+  ok(onBooks([cite("party-a", ["audit:one", "book:invented"]), cite("party-b", ["audit:two", "book:invented"])]) === "checked", "two audits sharing one book overlap: a book is no canonical root, so it counts against independence");
+}
+
 console.log("\n[5] the gate reads resolved checks and reports them");
 const kinds = makeKindTable([{ kind: "measurement", ceiling: "independently-rechecked" }]);
 const view = (o = {}) => ({ stateHash: "ST0", earnedByIdentity: new Map(), restatementLinks: [], withdrawnRecords: [], kindOf: new Map(), sourceTable: sources, kindTable: kinds, partyTable: parties, ...o });

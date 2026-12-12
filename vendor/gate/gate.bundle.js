@@ -335,7 +335,10 @@ const HEX64 = /^[0-9a-f]{64}$/;
 // "ai-audit": an adversarial report by a model, distinct in kind from human testimony; "formal-artifact": a
 // compiled proof module or similar, an artifact rather than testimony about one. Both upstreamed from
 // A-Viable-Fork/Physics, where they were the hash-tracked divergences D0 and D2 (its upstream/lock.json).
-const SOURCE_CLASSES = ["primary-measurement", "peer-reviewed", "preprint", "dataset", "institutional-report", "testimony", "ai-audit", "formal-artifact"];
+// "book" (inbound docket IN-017, ruled 2026-12-12 Q8): a published book, which consumers had filed as
+// peer-reviewed for want of a class. It sits outside the canonical-root rule (kernel/grounding/checks.mjs reads
+// only peer-reviewed ancestry as canonical), so two checks resting on one book overlap.
+const SOURCE_CLASSES = ["primary-measurement", "peer-reviewed", "preprint", "dataset", "institutional-report", "testimony", "ai-audit", "formal-artifact", "book"];
 
 function makeSourceTable(rows) {
   const byId = new Map();
