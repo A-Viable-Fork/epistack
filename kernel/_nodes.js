@@ -331,5 +331,10 @@ module.exports = [
     "path": "kernel/analysis/alternatives.mjs",
     "type": "kernel",
     "group": "analysis"
+  },
+  {
+    "path": "kernel/composition/stance.mjs",
+    "type": "kernel",
+    "group": "composition"
   }
 ];
