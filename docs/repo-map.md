@@ -8,7 +8,7 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 236. Import edges: 515. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 237. Import edges: 524. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
@@ -169,6 +169,15 @@ Nodes: 236. Import edges: 515. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-atlas.mjs` -> `build/eggs-build.mjs`  *(build -> build)*
 - `build/check-atlas.mjs` -> `build/lhc-build.mjs`  *(build -> build)*
 - `build/check-atlas.mjs` -> `corpora/_shared/atlas/atlas.js`  *(build -> corpus)*
+- `build/check-attribution.mjs` -> `corpora/_shared/common-types.js`  *(build -> corpus)*
+- `build/check-attribution.mjs` -> `kernel/gate/gate.mjs`  *(build -> kernel)*
+- `build/check-attribution.mjs` -> `kernel/schema/canonical.mjs`  *(build -> kernel)*
+- `build/check-attribution.mjs` -> `kernel/schema/records.mjs`  *(build -> kernel)*
+- `build/check-attribution.mjs` -> `kernel/schema/tables.mjs`  *(build -> kernel)*
+- `build/check-attribution.mjs` -> `kernel/schema/type-hash.mjs`  *(build -> kernel)*
+- `build/check-attribution.mjs` -> `kernel/store/apply.mjs`  *(build -> kernel)*
+- `build/check-attribution.mjs` -> `kernel/store/decay.mjs`  *(build -> kernel)*
+- `build/check-attribution.mjs` -> `kernel/store/state.mjs`  *(build -> kernel)*
 - `build/check-bottomup.mjs` -> `build/adoption.mjs`  *(build -> build)*
 - `build/check-bottomup.mjs` -> `build/bottomup-build.mjs`  *(build -> build)*
 - `build/check-bottomup.mjs` -> `kernel/composition/transfer.mjs`  *(build -> kernel)*

@@ -424,5 +424,9 @@ module.exports = [
   {
     "path": "build/check-alternatives.mjs",
     "type": "build"
+  },
+  {
+    "path": "build/check-attribution.mjs",
+    "type": "build"
   }
 ];

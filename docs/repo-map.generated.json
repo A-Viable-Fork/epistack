@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 236,
-  "edgeCount": 556,
+  "nodeCount": 237,
+  "edgeCount": 565,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -483,8 +483,8 @@
       "path": "corpora/_shared/common-types.js",
       "type": "corpus",
       "group": null,
-      "role": "the seed of the shared type subtree. Holds the type bundles for the kinds more than one kernel pins in common (measurement, forum, declaration, comment) and their content-address type-hashes, so a case that uses a common kind references the shared hash here rather than minting its own meaning for it. This is the data a kernel reads to declare which shared types it adopts.",
-      "contract": "exports COMMON_BUNDLES (kind -> bundle) and COMMON_TYPE_HASHES (kind -> hex hash). Pure data; imports nothing. The hashes are authored constants, verified against hashTypeBundle by build/check-type-hash.mjs, so a bundle change that is not reflected here is caught."
+      "role": "the seed of the shared type subtree. Holds the type bundles for the kinds more than one kernel pins in common (measurement, forum, declaration, comment, attribution) and their content-address type-hashes, so a case that uses a common kind references the shared hash here rather than minting its own meaning for it. This is the data a kernel reads to declare which shared types it adopts.",
+      "contract": "exports COMMON_BUNDLES (kind -> bundle), COMMON_TYPE_HASHES (kind -> hex hash) and COMMON_ADMISSION (kind -> the fields an entry of the kind must carry, which an adopting kernel copies into its kind row). Pure data; imports nothing. The hashes are authored constants, verified against hashTypeBundle by build/check-type-hash.mjs, so a bundle change that is not reflected here is caught."
     },
     {
       "path": "corpora/_shared/forks.js",
@@ -1500,6 +1500,13 @@
       "group": null,
       "role": "the oracle for the \"alternatives assumed\" reading (inbound docket IN-030). Ungrouped supports are alternatives by the pinned rule (thm.ungrouped-singleton); the reading reports a claim that declares more than asserted on two or more of them, and moves no grade.",
       "contract": "`node build/check-alternatives.mjs` exits non-zero on any failure. Invented fixtures, then the committed snapshot through the local provider, whose count is printed as a finding."
+    },
+    {
+      "path": "build/check-attribution.mjs",
+      "type": "build",
+      "group": null,
+      "role": "the oracle for the shared `attribution` kind (inbound docket IN-010, ruled Q2): a claim that a source states a proposition under conditions, kept apart from the proposition. It holds the kind to its ruling: in the shared subtree at ceiling checked with its hash verified, admitted only with a locator and receipts, capped at checked however it is checked, and grounding nothing about the proposition it attributes unless a holder writes a supports link.",
+      "contract": "`node build/check-attribution.mjs` exits non-zero on any failure. Invented fixtures; imports the kernel and the shared subtree."
     },
     {
       "path": "docs/document-style-guide.md",
@@ -2671,6 +2678,69 @@
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "build"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "corpora/_shared/common-types.js",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "corpus"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/schema/records.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/schema/tables.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/schema/type-hash.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/gate/gate.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/store/state.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/store/apply.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/store/decay.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-attribution.mjs",
+      "to": "kernel/schema/canonical.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
     },
     {
       "from": "build/check-bottomup.mjs",

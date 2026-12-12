@@ -26,7 +26,6 @@
       "vendor/federation/federation-view.json": "a stale name, corrected in place on 2026-10-12"
     },
     "docs/inbound-docket-2026-12-12.md": {
-      "build/check-attribution.mjs": "the oracle IN-010 proposes, not yet built",
       "build/check-stance.mjs": "the oracle IN-040 proposes, not yet built",
       "api/frontier.js": "a path in A-Viable-Fork/Knowledge-Game on its frontier-graph-api branch, named as such"
     }

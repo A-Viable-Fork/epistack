@@ -22,7 +22,7 @@ import { dirname, join, resolve } from "node:path";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
-const { COMMON_BUNDLES, COMMON_TYPE_HASHES } = require(join(ROOT, "corpora/_shared/common-types.js"));
+const { COMMON_BUNDLES, COMMON_TYPE_HASHES, COMMON_ADMISSION } = require(join(ROOT, "corpora/_shared/common-types.js"));
 
 const args = process.argv.slice(2);
 const clean = args.includes("--clean");
@@ -55,7 +55,7 @@ const timeLock = config.time_lock || { setting: "light" };
 const adoptedRows = [];
 const adoptedHashes = {};
 for (const name of adopted) {
-  if (COMMON_BUNDLES[name]) { adoptedRows.push({ kind: name, ceiling: COMMON_BUNDLES[name].ceiling }); adoptedHashes[name] = COMMON_TYPE_HASHES[name]; }
+  if (COMMON_BUNDLES[name]) { adoptedRows.push({ kind: name, ceiling: COMMON_BUNDLES[name].ceiling, ...((COMMON_ADMISSION || {})[name] ? { admission_requirements: COMMON_ADMISSION[name].slice() } : {}) }); adoptedHashes[name] = COMMON_TYPE_HASHES[name]; }
 }
 const kindRows = adoptedRows.concat(localKinds.map((k) => ({ kind: k.kind, ceiling: k.ceiling })));
 
