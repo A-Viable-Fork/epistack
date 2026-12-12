@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 234,
-  "edgeCount": 548,
+  "nodeCount": 236,
+  "edgeCount": 556,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -331,6 +331,13 @@
       "group": null,
       "role": "the default transformation registry (COMPUTE-2). Factors the register assembly into one module: makeRegister() plus the canonical graph and algebra packs, kernel content legal for a kernel module to include directly. Never imports a statistics pack: a statistics pack is corpus content (COMPUTE-1), and kernel imports only kernel (kernel/README.md). assembleRegistry lets a caller that can legally read a corpus (build/check-compute.mjs, or a live provider) add packs without this module ever naming their source, the \"provider may override the statistics packs\" seam api/client-api.mjs names.",
       "contract": "assembleRegistry(extraRegistrars?) -> register, extraRegistrars an array of register( registry) functions called after the canonical packs. defaultRegistry() -> assembleRegistry() with none, the canonical-only register. catalog(registry, pack?) -> list(pack) with run omitted."
+    },
+    {
+      "path": "kernel/analysis/alternatives.mjs",
+      "type": "kernel",
+      "group": "analysis",
+      "role": "the \"alternatives assumed\" reading (inbound docket IN-030). A support with no support_group is its own singleton group, so ungrouped supports combine strongest-of (thm.ungrouped-singleton): each is read as an alternative way to the claim. A claim with two or more ungrouped supports and a declared grade above asserted is reported, so an author who meant the supports as jointly necessary sees that the rule read them as alternatives and can put them in one group.",
+      "contract": "alternativesAssumed(graph) -> [{ identity, statement, declared_grade, ungrouped }], graph = { entries, links }; `ungrouped` is the sorted identities of the ungrouped supports links into the claim. Pure, deterministic (sorted by identity); ESM, kernel imports only kernel."
     },
     {
       "path": "api/api.js",
@@ -1488,6 +1495,13 @@
       "contract": "`node build/check-doc-enums.mjs` exits non-zero naming each document, line and drifted name. It also runs two invented passages, one drifted and one current, so the check is seen to fail and to pass."
     },
     {
+      "path": "build/check-alternatives.mjs",
+      "type": "build",
+      "group": null,
+      "role": "the oracle for the \"alternatives assumed\" reading (inbound docket IN-030). Ungrouped supports are alternatives by the pinned rule (thm.ungrouped-singleton); the reading reports a claim that declares more than asserted on two or more of them, and moves no grade.",
+      "contract": "`node build/check-alternatives.mjs` exits non-zero on any failure. Invented fixtures, then the committed snapshot through the local provider, whose count is printed as a finding."
+    },
+    {
       "path": "docs/document-style-guide.md",
       "type": "doc",
       "group": null,
@@ -1643,6 +1657,13 @@
     }
   ],
   "edges": [
+    {
+      "from": "kernel/analysis/alternatives.mjs",
+      "to": "kernel/schema/confidence.mjs",
+      "type": "imports",
+      "fromLayer": "kernel",
+      "toLayer": "kernel"
+    },
     {
       "from": "kernel/analysis/characterized-gaps.mjs",
       "to": "kernel/schema/confidence.mjs",
@@ -2338,6 +2359,13 @@
     },
     {
       "from": "api/providers/local-provider.mjs",
+      "to": "kernel/analysis/alternatives.mjs",
+      "type": "imports",
+      "fromLayer": "api",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "api/providers/local-provider.mjs",
       "to": "kernel/analysis/reconciliation.mjs",
       "type": "imports",
       "fromLayer": "api",
@@ -2573,6 +2601,48 @@
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "build"
+    },
+    {
+      "from": "build/check-alternatives.mjs",
+      "to": "kernel/schema/records.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-alternatives.mjs",
+      "to": "kernel/schema/tables.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-alternatives.mjs",
+      "to": "kernel/grounding/earned-grade.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-alternatives.mjs",
+      "to": "kernel/analysis/alternatives.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-alternatives.mjs",
+      "to": "api/client-api.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "api"
+    },
+    {
+      "from": "build/check-alternatives.mjs",
+      "to": "api/providers/local-provider.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "api"
     },
     {
       "from": "build/check-atlas.mjs",

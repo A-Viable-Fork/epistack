@@ -15,6 +15,7 @@ import { storeViewOf } from "../../kernel/store/decay.mjs";
 import { hashOf } from "../../kernel/schema/canonical.mjs";
 import { analyzeRobustness, analyzePresupposition } from "../../kernel/analysis/robustness.mjs";
 import { characterizedGaps as kernelCharacterizedGaps } from "../../kernel/analysis/characterized-gaps.mjs";
+import { alternativesAssumed as kernelAlternativesAssumed } from "../../kernel/analysis/alternatives.mjs";
 import { disagreements as kernelDisagreements } from "../../kernel/analysis/reconciliation.mjs";
 import { leqWithinMode } from "../../kernel/schema/confidence.mjs";
 import { rejectCommentSupport } from "../../kernel/gate/comment-guard.mjs";
@@ -166,5 +167,14 @@ export function createLocalProvider(snapshot) {
     return list;
   }
 
-  return { kind: "local", propose, read, robustness, gaps, characterizedGaps, reconciliations };
+  // alternativesAssumed(query): claims with two or more ungrouped supports and a declared grade above
+  //   asserted, which the earned-grade rule reads as alternatives (strongest-of). A reading, never a grade.
+  function alternativesAssumed(query) {
+    var list = kernelAlternativesAssumed(graph);
+    query = query || {};
+    if (query.identity) list = list.filter(function (a) { return a.identity === query.identity; });
+    return list;
+  }
+
+  return { kind: "local", propose, read, robustness, gaps, characterizedGaps, reconciliations, alternativesAssumed };
 }
