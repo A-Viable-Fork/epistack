@@ -428,5 +428,9 @@ module.exports = [
   {
     "path": "build/check-attribution.mjs",
     "type": "build"
+  },
+  {
+    "path": "build/check-stance.mjs",
+    "type": "build"
   }
 ];

@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 237,
-  "edgeCount": 565,
+  "nodeCount": 239,
+  "edgeCount": 575,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -43,7 +43,7 @@
       "type": "kernel",
       "group": "composition",
       "role": "grounding transfer across the store boundary (composition spec, record 2). The weakest-link rule that governs support inside a store governs it across the boundary: a composite claim is no more grounded than its weakest necessary cited claim. This module copies the domain store's grade into a citation (the composite never assigns a grade for a claim it does not own) and folds the necessary carried grades under one min, capped by the composite claim's ceiling.",
-      "contract": "domainGradeOf(state, id, tables), citeDomainClaim(domainStore, ref), compositeGrade({ ceiling, citations }), isStale(citation, sourceCurrentStateId). Pure, ESM; kernel imports kernel."
+      "contract": "domainGradeOf(state, id, tables), citeDomainClaim(domainStore, ref, { policy?, receiverTables? }), compositeGrade({ ceiling, citations }), isStale(citation, sourceCurrentStateId). Pure, ESM; kernel imports kernel."
     },
     {
       "path": "kernel/composition/vocabulary.mjs",
@@ -338,6 +338,13 @@
       "group": "analysis",
       "role": "the \"alternatives assumed\" reading (inbound docket IN-030). A support with no support_group is its own singleton group, so ungrouped supports combine strongest-of (thm.ungrouped-singleton): each is read as an alternative way to the claim. A claim with two or more ungrouped supports and a declared grade above asserted is reported, so an author who meant the supports as jointly necessary sees that the rule read them as alternatives and can put them in one group.",
       "contract": "alternativesAssumed(graph) -> [{ identity, statement, declared_grade, ungrouped }], graph = { entries, links }; `ungrouped` is the sorted identities of the ungrouped supports links into the claim. Pure, deterministic (sorted by identity); ESM, kernel imports only kernel."
+    },
+    {
+      "path": "kernel/composition/stance.mjs",
+      "type": "kernel",
+      "group": "composition",
+      "role": "the origin verification stance (status ledger [3.12], parameters register PR-origin-stance; inbound docket IN-040, ruled 2026-12-12 Q3). What a receiver does with a grade that crosses in from another store, set per source origin: accept-native admits it as-is (the default), re-verify replaces it with the receiver's own recomputation, discount caps it by a per-level cap table (the shape of a sibling's ruled grade maps: each row a cap met against the carried level, never an assignment), reject admits it at the floor, untyped. Applied to `carried_grade` at the citeDomainClaim boundary, before the composite's fold.",
+      "contract": "STANCES; makeStancePolicy({ default?, by_origin? }) -> policy (validated); stanceFor(policy, source_store) -> { stance, caps? }; applyStance(carried, rule, { localGrade? }) -> admitted grade. Pure, ESM; kernel imports only kernel."
     },
     {
       "path": "api/api.js",
@@ -1509,6 +1516,13 @@
       "contract": "`node build/check-attribution.mjs` exits non-zero on any failure. Invented fixtures; imports the kernel and the shared subtree."
     },
     {
+      "path": "build/check-stance.mjs",
+      "type": "build",
+      "group": null,
+      "role": "the oracle for the origin verification stance (status ledger [3.12], inbound docket IN-040, ruled Q3): the four-stance crossing demo. A mill store grounds a claim to checked under a shared type; four receivers cite it under accept-native, re-verify, discount (a per-level cap table) and reject, each recomputable. Every stance lowers or keeps the carried grade; a policy whose cap table would raise one is refused, and a deliberately broken stance that assigns instead of caps is caught and named.",
+      "contract": "`node build/check-stance.mjs` exits non-zero on any failure. Invented fixtures; imports the kernel."
+    },
+    {
       "path": "docs/document-style-guide.md",
       "type": "doc",
       "group": null,
@@ -1861,6 +1875,13 @@
       "toLayer": "kernel"
     },
     {
+      "from": "kernel/composition/stance.mjs",
+      "to": "kernel/schema/confidence.mjs",
+      "type": "imports",
+      "fromLayer": "kernel",
+      "toLayer": "kernel"
+    },
+    {
       "from": "kernel/composition/transfer.mjs",
       "to": "kernel/schema/confidence.mjs",
       "type": "imports",
@@ -1877,6 +1898,13 @@
     {
       "from": "kernel/composition/transfer.mjs",
       "to": "kernel/composition/records.mjs",
+      "type": "imports",
+      "fromLayer": "kernel",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "kernel/composition/transfer.mjs",
+      "to": "kernel/composition/stance.mjs",
       "type": "imports",
       "fromLayer": "kernel",
       "toLayer": "kernel"
@@ -4176,6 +4204,62 @@
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "build"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/schema/records.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/schema/tables.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/schema/confidence.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/store/state.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/store/apply.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/composition/records.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/composition/transfer.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-stance.mjs",
+      "to": "kernel/composition/stance.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
     },
     {
       "from": "build/check-standing.mjs",

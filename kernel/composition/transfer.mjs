@@ -3,7 +3,7 @@
 //   more grounded than its weakest necessary cited claim. This module copies the domain store's grade
 //   into a citation (the composite never assigns a grade for a claim it does not own) and folds the
 //   necessary carried grades under one min, capped by the composite claim's ceiling.
-// Contract: domainGradeOf(state, id, tables), citeDomainClaim(domainStore, ref), compositeGrade({
+// Contract: domainGradeOf(state, id, tables), citeDomainClaim(domainStore, ref, { policy?, receiverTables? }), compositeGrade({
 //   ceiling, citations }), isStale(citation, sourceCurrentStateId). Pure, ESM; kernel imports kernel.
 // Invariant: the min is the v3 `meet`, which collapses the settled tier to one floor rank, so the
 //   cross-boundary min is well defined even across settled grades that are incomparable within their
@@ -17,6 +17,7 @@
 import { COLLAPSED, collapse, meet, isPosition } from "../schema/confidence.mjs";
 import { derivedGrade } from "../store/decay.mjs";
 import { citationRecord } from "./records.mjs";
+import { stanceFor, applyStance } from "./stance.mjs";
 
 // the grade the domain store holds for a claim at a state: the domain's own derivation. The composite
 // reads this and copies it; it is the domain model computing its own grade, not the composite's.
@@ -26,12 +27,20 @@ export function domainGradeOf(state, claimIdentity, tables) {
 
 // build a citation by COPYING the domain store's grade at its current state. This is the one place a
 // carried_grade is produced, and it is a copy of the domain's derivation, never an assignment.
-export function citeDomainClaim(domainStore, { citing_claim, cited_claim, role, made_at, term_ref }) {
-  const carried_grade = domainGradeOf(domainStore.state, cited_claim, domainStore.tables);
-  return citationRecord({
-    citing_claim, source_store: domainStore.store_id, cited_claim,
-    cited_state: domainStore.state.state_hash, carried_grade, role, made_at, term_ref,
-  });
+// With a stance policy (kernel/composition/stance.mjs, status ledger [3.12]) the receiver's stance for this
+// source store transforms the copy before it enters any fold; the native grade stays beside it, hashed. With
+// none, the citation is exactly what it was before the stance existed: accept-native, the default.
+export function citeDomainClaim(domainStore, { citing_claim, cited_claim, role, made_at, term_ref }, { policy, receiverTables } = {}) {
+  const native = domainGradeOf(domainStore.state, cited_claim, domainStore.tables);
+  const base = { citing_claim, source_store: domainStore.store_id, cited_claim, cited_state: domainStore.state.state_hash, role, made_at, term_ref };
+  if (!policy) return citationRecord({ ...base, carried_grade: native });
+  const r = stanceFor(policy, domainStore.store_id);
+  let localGrade;
+  if (r.stance === "re-verify") {
+    if (!receiverTables) throw new Error("citeDomainClaim: re-verify needs the receiver's own tables");
+    localGrade = domainGradeOf(domainStore.state, cited_claim, receiverTables);
+  }
+  return citationRecord({ ...base, carried_grade: applyStance(native, r, { localGrade }), stance: r.stance, native_carried_grade: native });
 }
 
 // a ceiling on the collapsed working line: "settled" is the top of scale (a commensurable composite),

@@ -8,7 +8,7 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 237. Import edges: 524. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 239. Import edges: 534. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
@@ -43,7 +43,9 @@ Nodes: 237. Import edges: 524. Runtime flow edges: 41. All import edges satisfy 
 - `kernel/composition/records.mjs` -> `kernel/composition/vocabulary.mjs`  *(kernel -> kernel)*
 - `kernel/composition/records.mjs` -> `kernel/schema/canonical.mjs`  *(kernel -> kernel)*
 - `kernel/composition/records.mjs` -> `kernel/schema/confidence.mjs`  *(kernel -> kernel)*
+- `kernel/composition/stance.mjs` -> `kernel/schema/confidence.mjs`  *(kernel -> kernel)*
 - `kernel/composition/transfer.mjs` -> `kernel/composition/records.mjs`  *(kernel -> kernel)*
+- `kernel/composition/transfer.mjs` -> `kernel/composition/stance.mjs`  *(kernel -> kernel)*
 - `kernel/composition/transfer.mjs` -> `kernel/schema/confidence.mjs`  *(kernel -> kernel)*
 - `kernel/composition/transfer.mjs` -> `kernel/store/decay.mjs`  *(kernel -> kernel)*
 - `kernel/composition/vocabulary.mjs` -> `kernel/schema/canonical.mjs`  *(kernel -> kernel)*
@@ -383,6 +385,14 @@ Nodes: 237. Import edges: 524. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-self.mjs` -> `corpora/self/tables.js`  *(build -> corpus)*
 - `build/check-self.mjs` -> `corpora/vocabulary/vocabulary.js`  *(build -> corpus)*
 - `build/check-self.mjs` -> `kernel/schema/type-hash.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/composition/records.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/composition/stance.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/composition/transfer.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/schema/confidence.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/schema/records.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/schema/tables.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/store/apply.mjs`  *(build -> kernel)*
+- `build/check-stance.mjs` -> `kernel/store/state.mjs`  *(build -> kernel)*
 - `build/check-standing.mjs` -> `kernel/gate/gate.mjs`  *(build -> kernel)*
 - `build/check-standing.mjs` -> `kernel/schema/canonical.mjs`  *(build -> kernel)*
 - `build/check-standing.mjs` -> `kernel/schema/provenance.mjs`  *(build -> kernel)*
