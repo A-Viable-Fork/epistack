@@ -26,8 +26,6 @@
       "vendor/federation/federation-view.json": "a stale name, corrected in place on 2026-10-12"
     },
     "docs/inbound-docket-2026-12-12.md": {
-      "docs/inbound": "proposed by IN-001, built after the docket lands",
-      "docs/inbound/README.md": "proposed by IN-001, built after the docket lands",
       "docs/inbound/outbound-drafts": "where the ruled reply drafts land, built after the docket",
       "build/check-doc-enums.mjs": "the oracle IN-003 proposes, not yet built",
       "build/check-attribution.mjs": "the oracle IN-010 proposes, not yet built",
