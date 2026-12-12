@@ -96,6 +96,17 @@ try {
   const mod = await import(pathToFileURL(join(tmp, `build/${id}-build.mjs`)).href);
   let ext = null; try { ext = mod.buildKernel().claims[0].rec.canonical.extensions; } catch (e) { console.log("      " + e.message); }
   ok(!!ext && ext.artifact_hash === "abc" && ext.ref === undefined, "an extension key reaches the record; the local ref does not");
+  // --tables-only (inbound docket IN-050): two consumers hand-added kinds because a rerun rewrote their claims file.
+  const dataPath = join(tmp, `communities/x/corpus/${id}-data.js`), buildPath = join(tmp, `build/${id}-build.mjs`), checkPath = join(tmp, `build/check-${id}.mjs`);
+  const keep = [dataPath, buildPath, checkPath].map((p) => readFileSync(p, "utf8"));
+  const cfg2 = JSON.parse(readFileSync(cfgPath, "utf8"));
+  cfg2.local_kinds = (cfg2.local_kinds || []).concat([{ kind: "invented-added-kind", ceiling: "supported" }]);
+  const cfg2Path = join(tmp, "cfg-added-kind.json"); writeFileSync(cfg2Path, JSON.stringify(cfg2));
+  const runCfg = (c, ...a) => { try { execFileSync("node", [join(tmp, "scaffolder/new-kernel.mjs"), c, ...a], { cwd: tmp, stdio: "pipe" }); return 0; } catch (e) { return e.status || 1; } };
+  ok(runCfg(cfg2Path, "--tables-only", "--kernel-import", "../vendor/kernel", "--corpus-import", "../communities/x/corpus") === 0, "--tables-only regenerates from a config with an added kind");
+  ok([dataPath, buildPath, checkPath].every((p, i) => readFileSync(p, "utf8") === keep[i]), "the filled claims file and the generated build and check are byte-identical after --tables-only");
+  ok(readFileSync(join(tmp, "communities/x/corpus/tables.js"), "utf8").includes('"invented-added-kind"'), "the added kind appears in the regenerated tables");
+  ok(runCfg(cfg2Path, "--tables-only", "--clean") === 2, "--tables-only with --clean is refused: it would remove the claims file it keeps");
   ok(run("--kernel-import", "../nowhere") === 2, "an import path that does not resolve in the tree is refused before anything is written");
 } finally { rmSync(tmp, { recursive: true, force: true }); }
 
