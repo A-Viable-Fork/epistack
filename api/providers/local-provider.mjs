@@ -111,7 +111,7 @@ export function createLocalProvider(snapshot) {
   //   query.identity restricts to one claim; otherwise every claim is read. Each reading carries the
   //   grade, the robustness (grade after the worst single removal), whether it is fragile, its single
   //   points of failure, the correlated-evidence flag, and the distinct presupposition reading.
-  const graph = { entries: state.entries || [], links: state.links || [], tables: baseTables };
+  const graph = { entries: state.entries || [], links: state.links || [], tables: baseTables, rulingRecords: state.ruling_records || [] };
   function robustness(query) {
     query = query || {};
     let targets = (state.entries || []).map((e) => e.identity);

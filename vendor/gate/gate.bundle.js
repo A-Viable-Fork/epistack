@@ -504,7 +504,7 @@ const INDEPENDENCE = ["distinct-party", "self"];
 const BINDING_RESOLUTIONS = ["bound", "bound-superseded", "unresolved"];
 const PRESENT_IN = ["a-only", "b-only", "both-different-grouping"];
 const CONDITION_KINDS = ["entry-of-kind", "entry-at-grade", "citation-into-class"];
-const CLOSING_CONDITION_KINDS = ["measurement-on-the-system", "proof", "direct-study"];
+const CLOSING_CONDITION_KINDS = ["measurement-on-the-system", "proof", "direct-study", "ruling"];
 const VERDICTS = ["shared", "disjoint"];
 
 const req = (v, msg) => { if (v === undefined || v === null || v === "") throw new Error(msg); return v; };
@@ -557,7 +557,7 @@ function checkingRecord(raw) {
 // ---- the closing-condition record (Prompt 18) ----
 // The sorry made a first-class field: on a claim honestly held as a characterized gap, the specific
 // thing that would ground it. Mirrors the reinstatement condition on a withdrawn claim: a typed
-// record naming the missing measurement, proof, or direct study, with the target described. It does
+// record naming the missing measurement, proof, direct study, or ruling, with the target described. It does
 // not enter the claim's identity (identity is kind + statement), only its record.
 function closingCondition(raw) {
   if (!CLOSING_CONDITION_KINDS.includes(raw.condition_kind)) throw new Error(`closing condition: bad condition_kind ${raw.condition_kind}`);
@@ -566,6 +566,14 @@ function closingCondition(raw) {
     target: normalizeString(String(req(raw.target, "closing condition: target (what must be produced) required"))),
   };
   if (raw.system !== undefined) c.system = normalizeString(String(raw.system)); // the specific system a measurement/study is on
+  // gap typing (inbound docket IN-014, ruled 2026-12-12 Q7): a gap a person's decision discharges is of kind
+  // "ruling", and may name the party whose ruling ([5.4]) discharges it; any gap may mark whether it blocks a
+  // release. Both kept only when given, so no existing closing condition changes; neither moves a grade.
+  if (raw.party !== undefined) c.party = normalizeString(String(raw.party));
+  if (raw.blocks_release !== undefined) {
+    if (typeof raw.blocks_release !== "boolean") throw new Error("closing condition: blocks_release must be true or false");
+    c.blocks_release = raw.blocks_release;
+  }
   return c;
 }
 
@@ -1626,8 +1634,8 @@ __M["characterized-gaps"] = (function () {
 //   gap (a debt with its closing condition), a bare assertion (low, nothing owed named), and a
 //   settled claim (at its ceiling, nothing owed).
 // Contract: characterizedGaps(graph) -> [gap]; characterization(graph, identity) -> one of
-//   "characterized-gap" | "bare-assertion" | "settled" | "unknown". graph = { entries, links,
-//   tables:{sourceTable, kindTable} }. Pure, deterministic; ESM, kernel imports only kernel.
+//   "characterized-gap" | "bare-assertion" | "settled" | "unknown". graph = { entries, links, tables, rulingRecords? };
+//   a typed gap adds blocks_release and discharged_by. Pure, deterministic; ESM, kernel imports only kernel.
 // Invariant: the transfer that carries a leap is an ordinary `supports` edge, not a new edge kind;
 //   its grade caps the claim through the existing contamination path (earned-grade), so a weak
 //   transfer earns a low open grade, which is correct. This reading computes no grade; it reads the
@@ -1661,6 +1669,19 @@ function characterization(graph, identity) {
   return "bare-assertion";
 }
 
+// the gap typing a closing condition carries (inbound docket IN-014): whether it blocks release, and for a
+// ruling gap the party whose ruling discharges it. Discharge is read, never applied: the grade is still the one
+// its supports deliver. A gap with neither field reads exactly as before.
+function gapTyping(identity, cc, rulings) {
+  const out = {};
+  if (cc.blocks_release !== undefined) out.blocks_release = cc.blocks_release;
+  if (cc.condition_kind === "ruling") {
+    const r = (rulings || []).find((x) => x.claim_identity === identity && (!cc.party || x.by_party === cc.party));
+    out.discharged_by = r ? r.by_party : null;
+  }
+  return out;
+}
+
 // every characterized gap in the graph, each with its closing condition and its transfer source(s):
 // the `supports` edges it provisionally rests on, whose grade caps it.
 function characterizedGaps(graph) {
@@ -1685,6 +1706,7 @@ function characterizedGaps(graph) {
       earned_grade: earned,          // the open-line grade its transfer delivers
       closing_condition: e.closing_condition, // the one thing that would ground it
       transfer_sources: transfers,   // the supports edges it provisionally rests on
+      ...gapTyping(e.identity, e.closing_condition, graph.rulingRecords),
     });
   }
   return out.sort(byId);
@@ -1969,7 +1991,7 @@ function createLocalProvider(snapshot) {
   //   query.identity restricts to one claim; otherwise every claim is read. Each reading carries the
   //   grade, the robustness (grade after the worst single removal), whether it is fragile, its single
   //   points of failure, the correlated-evidence flag, and the distinct presupposition reading.
-  const graph = { entries: state.entries || [], links: state.links || [], tables: baseTables };
+  const graph = { entries: state.entries || [], links: state.links || [], tables: baseTables, rulingRecords: state.ruling_records || [] };
   function robustness(query) {
     query = query || {};
     let targets = (state.entries || []).map((e) => e.identity);

@@ -7,8 +7,8 @@
 //   gap (a debt with its closing condition), a bare assertion (low, nothing owed named), and a
 //   settled claim (at its ceiling, nothing owed).
 // Contract: characterizedGaps(graph) -> [gap]; characterization(graph, identity) -> one of
-//   "characterized-gap" | "bare-assertion" | "settled" | "unknown". graph = { entries, links,
-//   tables:{sourceTable, kindTable} }. Pure, deterministic; ESM, kernel imports only kernel.
+//   "characterized-gap" | "bare-assertion" | "settled" | "unknown". graph = { entries, links, tables, rulingRecords? };
+//   a typed gap adds blocks_release and discharged_by. Pure, deterministic; ESM, kernel imports only kernel.
 // Invariant: the transfer that carries a leap is an ordinary `supports` edge, not a new edge kind;
 //   its grade caps the claim through the existing contamination path (earned-grade), so a weak
 //   transfer earns a low open grade, which is correct. This reading computes no grade; it reads the
@@ -45,6 +45,19 @@ export function characterization(graph, identity) {
   return "bare-assertion";
 }
 
+// the gap typing a closing condition carries (inbound docket IN-014): whether it blocks release, and for a
+// ruling gap the party whose ruling discharges it. Discharge is read, never applied: the grade is still the one
+// its supports deliver. A gap with neither field reads exactly as before.
+function gapTyping(identity, cc, rulings) {
+  const out = {};
+  if (cc.blocks_release !== undefined) out.blocks_release = cc.blocks_release;
+  if (cc.condition_kind === "ruling") {
+    const r = (rulings || []).find((x) => x.claim_identity === identity && (!cc.party || x.by_party === cc.party));
+    out.discharged_by = r ? r.by_party : null;
+  }
+  return out;
+}
+
 // every characterized gap in the graph, each with its closing condition and its transfer source(s):
 // the `supports` edges it provisionally rests on, whose grade caps it.
 export function characterizedGaps(graph) {
@@ -69,6 +82,7 @@ export function characterizedGaps(graph) {
       earned_grade: earned,          // the open-line grade its transfer delivers
       closing_condition: e.closing_condition, // the one thing that would ground it
       transfer_sources: transfers,   // the supports edges it provisionally rests on
+      ...gapTyping(e.identity, e.closing_condition, graph.rulingRecords),
     });
   }
   return out.sort(byId);
