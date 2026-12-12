@@ -251,3 +251,33 @@ The operator ruled every question on 2026-12-12. Each line is the operator's; ho
 
 Approved as recommended: IN-001, IN-003, IN-015, IN-019, IN-030, IN-031, IN-033, IN-050, IN-054, and reply drafts for IN-021, IN-043 and IN-052, kept in `docs/inbound/outbound-drafts/` and sent nowhere. Unblocked as follow-ons: IN-042, with W-1 ruled under Q4, and IN-035 as a ledger line. Every item marked defer stays deferred. `[ruling: operator, 2026-12-12]`
 
+
+## Disposition, 2026-12-12
+
+How Phase 5 carried out the rulings. Each built item was gated before its commit; each new oracle was shown to fail first, on the unchanged code or on a mutant, and no existing corpus hash moved. Items not listed here keep the disposition the docket gives them.
+
+| item | disposition | commit | ledger line |
+|---|---|---|---|
+| Q1 | built: this docket redacted, the map held outside the repository | 1059dd1 | none |
+| IN-001 | built: `docs/inbound/` | a2100da | none (as the docket says) |
+| IN-004, Q9 | built: kit 0.13.0; the consumer record drafted for P-02 | 6707289, a2100da | [5.10] |
+| IN-003 | built: the guide corrected, `build/check-doc-enums.mjs` | 7e4a769 | none (as the docket says) |
+| IN-030 | built: `alternativesAssumed` and the paragraph | 147dc48 | [2.2] |
+| IN-031 | built: leaf monotonicity grounded at checked | 8f45dd1 | [3.6] |
+| IN-050 | built: `--tables-only` in the scaffolder | 109cb5d | [5.7] |
+| IN-019 | built: a files entry names its repository and commit | ecf0340 | [5.2] |
+| IN-010, Q2 | built: `attribution`, ceiling checked, `check-attribution` | d99bfcc | [5.11] |
+| IN-034, Q5 | built: one authority root per model family, `check-independence` [4b] | 1f1f564 | [5.1] |
+| IN-035 | recorded as a deferred line | b224c64 | [4.7] |
+| IN-040, Q3 | built: the origin stance, `check-stance` | ba17ff2 | [3.12] |
+| IN-042 | built: the federation grounding profile, `check-federation-profile` | 276fb5b | [3.3] |
+| W-1 to W-4, Q4 | ruled: paper records live in P-10 and Knowledge-Game, EpiStack provides reads | ac175be | [5.12] |
+| IN-011, IN-012, Q6 | built: `question`, `becomes` with `part`, `role`; `implements` deferred, its ceiling unruled | 4a6b4a4 | [5.13] |
+| IN-014, Q7 | built: the `ruling` closing kind and `blocks_release` | b20ff0b | [5.14] |
+| IN-017, Q8 | built: the `book` source class, `check-independence` [4c] | 9953ac5 | [5.1] |
+| IN-015 | built: the evidence-mark crosswalk | a1c2338 | none (a section in the guide) |
+| IN-033 | built: the constitutive-kind paragraph | ba38bf4 | none (a section in the guide) |
+| IN-054 | built: the source binding, `check-ingest` [6] | cc4b558 | the periphery-workflows paragraph |
+| IN-032, Q10 | declined: a reservoir row and a sentence in `docs/composition-spec.md` | 715c2dc | none |
+| IN-021, IN-043, IN-052 | reply drafts in `docs/inbound/outbound-drafts/`, sent nowhere | 2f2532f | none |
+| IN-002, Q11 | the operator's action; the commands are in the session report | none | none |
