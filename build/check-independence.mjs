@@ -8,6 +8,9 @@
 // Invariant: reads and changes nothing; a regression test for compost entry 23, each case fails on the
 //   builder and rule as they stood at b778f35.
 "use strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import { checkingRecord, claimRecord } from "../kernel/schema/records.mjs";
 import { ownBasis } from "../kernel/grounding/earned-grade.mjs";
 import { exportContribution, importContribution } from "../api/contribution.js";
@@ -16,6 +19,7 @@ import { decide } from "../kernel/gate/gate.mjs";
 import { makeKindTable } from "../kernel/schema/tables.mjs";
 import { makeSourceTable, makePartyTable } from "../kernel/schema/tables.mjs";
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0;
 const ok = (c, m) => { console.log(`${c ? "  ok  " : " FAIL "} ${m}`); if (!c) fails++; };
 const H = "=".repeat(80);
@@ -88,6 +92,25 @@ ok(onLit([cite("party-a", ["audit:one", "lit:on-data"]), cite("party-b", ["audit
 ok(onLit([cite("party-a", ["lit:classic"]), cite("party-b", ["lit:classic"])]) === "checked", "checks citing only canonical literature carry no artifact of their own: unknown, so no lift");
 const strict = (checks) => ownBasis({ checkingRecords: resolveChecks(checks, { contributorId: "lab", sourceTable: sources, partyTable: parties }).filter((c) => c.located) });
 ok(strict([cite("party-a", [])]) === "none" && basis([cite("party-a", [])]) === "checked", "strict policy: an unlocated check grants nothing; default: it still grants checked");
+
+console.log("\n[4b] one authority root per model family (inbound docket IN-034, ruled Q5)");
+{
+  // invented parties: two runs of one invented model family, a run of a second family, and an author who is
+  // itself a run of the first family. The convention is data: every instance of a family shares one root.
+  const fam = makePartyTable([
+    { party_id: "lab", authority_root: "root:lab", source_footprint: [] },
+    { party_id: "reader:family-x:run-1", authority_root: "root:model-family:x", source_footprint: [] },
+    { party_id: "reader:family-x:run-2", authority_root: "root:model-family:x", source_footprint: [] },
+    { party_id: "reader:family-y:run-1", authority_root: "root:model-family:y", source_footprint: [] },
+    { party_id: "author:family-x", authority_root: "root:model-family:x", source_footprint: [] },
+  ]);
+  const b = (checks, author = "lab") => ownBasis({ checkingRecords: resolveChecks(checks, { contributorId: author, sourceTable: sources, partyTable: fam }) });
+  ok(b([cite("reader:family-x:run-1", ["src:one"]), cite("reader:family-x:run-2", ["src:two"])]) === "checked", "two readers of one model family are one party: no independence lift");
+  ok(b([cite("reader:family-x:run-1", ["src:one"]), cite("reader:family-y:run-1", ["src:two"])]) === "independently-rechecked", "readers of two families on disjoint artifacts lift (training-corpus overlap between families stays open)");
+  ok(b([cite("reader:family-x:run-1", ["src:one"]), cite("reader:family-y:run-1", ["src:two"])], "author:family-x") === "checked", "a reader of the author's own family is self");
+  const doc = readFileSync(join(ROOT, "docs/extending-the-kernel.md"), "utf8");
+  ok(/one `authority_root` per model family/.test(doc), "the convention is stated in docs/extending-the-kernel.md");
+}
 
 console.log("\n[5] the gate reads resolved checks and reports them");
 const kinds = makeKindTable([{ kind: "measurement", ceiling: "independently-rechecked" }]);
