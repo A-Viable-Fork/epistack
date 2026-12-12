@@ -1,8 +1,8 @@
 // Role: pins EpiStack in a kernel repository. Copy it to that repository's build/; it vendors epistack's
 //   kernel/ and LICENSE into vendor/epistack/ from a clean clone at one commit and writes substrate.lock.json.
-// Contract: `node build/vendor-substrate.mjs --from DIR [--upstream OWNER/REPO]`, DIR an EpiStack clone (or a
-//   fork of it) checked out at the commit to pin. Replaces vendor/epistack/ and records upstream, commit,
-//   date and a sha256 per file. --upstream names the repository; without it, DIR's origin remote is used.
+// Contract: `node build/vendor-substrate.mjs --from DIR [--upstream OWNER/REPO] [--with-emit]`, DIR an EpiStack
+//   clone (or fork) at the commit to pin. Replaces vendor/epistack/, records upstream, commit, date and a sha256
+//   per file. --upstream defaults to DIR's origin. --with-emit adds build/emit-snapshot.mjs and vendor-kernel.mjs.
 // Invariant: refuses a dirty kernel/ or LICENSE at DIR and writes nothing, so a lock always names a commit
 //   that holds exactly its files. Taken from Lineage and Geist (byte-identical there), upstream made a flag.
 import { cpSync, rmSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
@@ -16,7 +16,8 @@ const a = process.argv.slice(2), arg = (k) => { const i = a.indexOf(k); return i
 if (!arg("--from")) { console.log("usage: node build/vendor-substrate.mjs --from EPISTACK_CLONE [--upstream OWNER/REPO]"); process.exit(1); }
 const from = resolve(arg("--from"));
 const git = (...x) => execFileSync("git", x, { cwd: from, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
-if (git("status", "--porcelain", "kernel", "LICENSE")) { console.log("kernel/ or LICENSE has uncommitted changes at the source"); process.exit(1); }
+const EMIT = a.includes("--with-emit") ? ["build/emit-snapshot.mjs", "build/vendor-kernel.mjs"] : [];
+if (git("status", "--porcelain", "kernel", "LICENSE", ...EMIT)) { console.log("kernel/, LICENSE or an emit file has uncommitted changes at the source"); process.exit(1); }
 const commit = git("rev-parse", "HEAD");
 function upstream() {
   let slug = arg("--upstream");
@@ -30,6 +31,7 @@ rmSync(dest, { recursive: true, force: true });
 mkdirSync(dest, { recursive: true });
 cpSync(join(from, "kernel"), join(dest, "kernel"), { recursive: true });
 cpSync(join(from, "LICENSE"), join(dest, "LICENSE"));
+for (const f of EMIT) { mkdirSync(join(dest, "build"), { recursive: true }); cpSync(join(from, f), join(dest, f)); }
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const files = Object.fromEntries(walk(dest).map((p) => [relative(dest, p).split("\\").join("/"), sha(p)]).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)));
@@ -41,7 +43,7 @@ const lock = {
   provisional: false,
   repin_obligation: "None standing.",
   licence: "Apache-2.0 for kernel/ (epistack LICENSING.md at this commit); the text is vendor/epistack/LICENSE.",
-  extraction: { method: "copy of kernel/ and LICENSE by build/vendor-substrate.mjs", vendor_root: "vendor/epistack/" },
+  extraction: { method: `copy of kernel/ and LICENSE${EMIT.length ? " and the snapshot emitter" : ""} by build/vendor-substrate.mjs`, vendor_root: "vendor/epistack/" },
   extracted_files: files,
   divergences: [],
 };

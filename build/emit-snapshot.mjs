@@ -1,8 +1,8 @@
 // Role: the standalone snapshot emit. Writes the kernel snapshot { state, sources, kinds } that
 //   vendor-kernel.mjs stages, as a fetchable <id>.snapshot.json, so a fat client runs the REAL gate on
 //   device through createLocalProvider. Touches no gate, grounding or crossing; reimplements no staging.
-// Contract: `node build/emit-snapshot.mjs <id> [outfile]` writes { kernel_id, snapshot_hash, gate, state,
-//   sources, kinds }. emitSnapshot(id) returns { dest, snapshot, kernel_id, snapshot_hash }. gate is
+// Contract: `node build/emit-snapshot.mjs <id> [outfile] [--root DIR]` writes { kernel_id, snapshot_hash, gate,
+//   state, sources, kinds }; DIR holds build/<id>-build.mjs (default this tree). emitSnapshot(id, outfile, root). gate is
 //   gateIdentity(): { kernel_hash, kernel_files, commit }; kernel_hash is sha256 over every kernel/ file's
 //   path and content hash, sorted by path; commit is HEAD when kernel/ is clean, else null.
 // Invariant: the staged object is vendor-kernel's, unchanged; snapshot_hash is the one named hash over
@@ -15,7 +15,7 @@ import { writeFileSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { vendorKernel } from "./vendor-kernel.mjs";
 import { hashOf } from "../kernel/schema/canonical.mjs";
 
@@ -61,8 +61,8 @@ export function verifyGate(parsed, root = ROOT) {
   return { ok: local === parsed.gate.kernel_hash, local, stored: parsed.gate.kernel_hash };
 }
 
-export async function emitSnapshot(id, outfile) {
-  const { snapshot } = await vendorKernel(id); // vendor-kernel's staged { state, sources, kinds }
+export async function emitSnapshot(id, outfile, root = ROOT) {
+  const { snapshot } = await vendorKernel(id, root); // vendor-kernel's staged { state, sources, kinds }
   const keys = Object.keys(snapshot).sort();
   const expected = EXPECTED_FIELDS.slice().sort();
   if (keys.length !== expected.length || keys.some((k, i) => k !== expected[i]))
@@ -70,8 +70,8 @@ export async function emitSnapshot(id, outfile) {
 
   const content = { state: snapshot.state, sources: snapshot.sources, kinds: snapshot.kinds };
   const snapshot_hash = hashOf(content); // the one named hash over the canonical content
-  const out = { kernel_id: id, snapshot_hash, gate: gateIdentity(ROOT), ...content };
-  const dest = outfile || join(ROOT, `${id}.snapshot.json`); // outfile as given (cwd-relative), else ROOT/<id>.snapshot.json
+  const out = { kernel_id: id, snapshot_hash, gate: gateIdentity(ROOT), ...content }; // the gate this emitter runs
+  const dest = outfile || join(root, `${id}.snapshot.json`); // outfile as given (cwd-relative), else root/<id>.snapshot.json
   writeFileSync(dest, JSON.stringify(out));
   return { dest, snapshot: out, kernel_id: id, snapshot_hash };
 }
@@ -84,9 +84,12 @@ export function verifySnapshot(parsed) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith("emit-snapshot.mjs")) {
-  const id = process.argv[2];
-  if (!id) { console.error("usage: node build/emit-snapshot.mjs <id> [outfile]"); process.exit(1); }
-  const { dest, snapshot, snapshot_hash } = await emitSnapshot(id, process.argv[3]);
+  const a = process.argv.slice(2), ri = a.indexOf("--root");
+  const root = ri >= 0 ? resolve(a[ri + 1]) : ROOT;
+  const pos = a.filter((x, i) => i !== ri && i !== ri + 1 || ri < 0);
+  const id = pos[0];
+  if (!id) { console.error("usage: node build/emit-snapshot.mjs <id> [outfile] [--root DIR]"); process.exit(1); }
+  const { dest, snapshot, snapshot_hash } = await emitSnapshot(id, pos[1], root);
   const s = snapshot.state;
   console.log(`wrote ${dest} (${JSON.stringify(snapshot).length} bytes): ${s.entries.length} claims, ${s.links.length} links, ${snapshot.sources.length} sources, ${snapshot.kinds.length} kinds, snapshot_hash ${snapshot_hash.slice(0, 16)}, gate ${snapshot.gate.kernel_hash.slice(0, 16)}`);
 }

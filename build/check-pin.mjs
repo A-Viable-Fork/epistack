@@ -3,14 +3,15 @@
 // Contract: `node build/check-pin.mjs` exits non-zero on any failure. It builds a throwaway source repository
 //   from this tree's kernel/ and LICENSE and a throwaway consumer, so nothing here writes to this tree.
 // Invariant: every fixture is made here. A pinned consumer's kernel_hash equals the source's, so a snapshot's
-//   gate record names the same gate whether epistack or a kernel that pins it produced the snapshot.
+//   gate record names the same gate whether epistack or a kernel that pins it produced the snapshot, and a
+//   pinned math kernel's snapshot_hash equals the one this tree emits.
 "use strict";
 import { mkdtempSync, cpSync, mkdirSync, writeFileSync, appendFileSync, readFileSync, rmSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { gateIdentity } from "./emit-snapshot.mjs";
+import { gateIdentity, emitSnapshot } from "./emit-snapshot.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fails = [];
@@ -25,6 +26,8 @@ try {
   mkdirSync(src);
   cpSync(join(ROOT, "kernel"), join(src, "kernel"), { recursive: true });
   cpSync(join(ROOT, "LICENSE"), join(src, "LICENSE"));
+  mkdirSync(join(src, "build"));
+  for (const f of ["emit-snapshot.mjs", "vendor-kernel.mjs"]) cpSync(join(ROOT, "build", f), join(src, "build", f));
   git(src, "init", "-q");
   git(src, "-c", "user.name=t", "-c", "user.email=noreply@anthropic.com", "add", "-A");
   git(src, "-c", "user.name=t", "-c", "user.email=noreply@anthropic.com", "commit", "-q", "-m", "s");
@@ -82,8 +85,30 @@ try {
   ok(jsonAt(Buffer.from('{"a":{"b":[1,{"c":"z"}]}}'), "a.b.1.c") === "z", "[6] jsonAt reads a dotted path with indices");
   let threw = false; try { extract("nope-v1", Buffer.from("x")); } catch { threw = true; }
   ok(threw, "[6] an unknown extraction method is refused");
+
+  // [7] a kernel repository that pins epistack emits the same snapshot as epistack's own tree: the math
+  //     kernel, its corpus copied and its builder pointed at the pinned kernel, the emitter run from the pin
+  const pinned = join(tmp, "pinned");
+  mkdirSync(join(pinned, "build"), { recursive: true });
+  cpSync(join(ROOT, "scaffolder", "pin", "vendor-substrate.mjs"), join(pinned, "build", "vendor-substrate.mjs"));
+  git(src, "checkout", "-q", "--", "kernel");
+  ok(run(pinned, "build/vendor-substrate.mjs", "--from", src, "--with-emit").status === 0, "[7] vendoring with the emitter");
+  const plock = JSON.parse(readFileSync(join(pinned, "substrate.lock.json"), "utf8"));
+  ok("build/emit-snapshot.mjs" in plock.extracted_files && "build/vendor-kernel.mjs" in plock.extracted_files, "[7] the lock lists the emitter");
+  cpSync(join(ROOT, "corpora", "math"), join(pinned, "corpora", "math"), { recursive: true });
+  writeFileSync(join(pinned, "build", "math-build.mjs"), readFileSync(join(ROOT, "build", "math-build.mjs"), "utf8").split('"../kernel/').join('"../vendor/epistack/kernel/'));
+  const out = join(tmp, "pinned-math.json");
+  const e = run(pinned, "vendor/epistack/build/emit-snapshot.mjs", "math", out, "--root", pinned);
+  ok(e.status === 0, `[7] the pinned emit ran: ${e.stdout}${e.stderr}`);
+  const theirs = JSON.parse(readFileSync(out, "utf8"));
+  const ours = (await emitSnapshot("math", join(tmp, "tree-math.json"))).snapshot;
+  ok(theirs.snapshot_hash === ours.snapshot_hash, `[7] snapshot_hash matches: pinned ${theirs.snapshot_hash}, tree ${ours.snapshot_hash}`);
+  ok(theirs.gate.kernel_hash === ours.gate.kernel_hash, "[7] the gate record's kernel_hash matches");
 } finally {
   rmSync(tmp, { recursive: true, force: true });
+  // vendor-kernel stages vendor/math/kernel-snapshot.json in this tree; it is not a committed artifact
+  rmSync(join(ROOT, "vendor", "math", "kernel-snapshot.json"), { force: true });
+  try { rmSync(join(ROOT, "vendor", "math"), { recursive: false }); } catch (e) { void e; } // only if now empty
 }
 
 for (const f of fails) console.log(`  FAIL ${f}`);

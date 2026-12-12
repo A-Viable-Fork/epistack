@@ -1198,7 +1198,7 @@
       "type": "build",
       "group": null,
       "role": "the standalone snapshot emit. Writes the kernel snapshot { state, sources, kinds } that vendor-kernel.mjs stages, as a fetchable <id>.snapshot.json, so a fat client runs the REAL gate on device through createLocalProvider. Touches no gate, grounding or crossing; reimplements no staging.",
-      "contract": "`node build/emit-snapshot.mjs <id> [outfile]` writes { kernel_id, snapshot_hash, gate, state, sources, kinds }. emitSnapshot(id) returns { dest, snapshot, kernel_id, snapshot_hash }. gate is gateIdentity(): { kernel_hash, kernel_files, commit }; kernel_hash is sha256 over every kernel/ file's path and content hash, sorted by path; commit is HEAD when kernel/ is clean, else null."
+      "contract": "`node build/emit-snapshot.mjs <id> [outfile] [--root DIR]` writes { kernel_id, snapshot_hash, gate, state, sources, kinds }; DIR holds build/<id>-build.mjs (default this tree). emitSnapshot(id, outfile, root). gate is gateIdentity(): { kernel_hash, kernel_files, commit }; kernel_hash is sha256 over every kernel/ file's path and content hash, sorted by path; commit is HEAD when kernel/ is clean, else null."
     },
     {
       "path": "build/check-contribution.mjs",
@@ -1268,7 +1268,7 @@
       "type": "build",
       "group": null,
       "role": "freeze one generated kernel into the store snapshot the local provider proposes against, the generic analogue of build/vendor-snapshot.mjs but scoped to a single kernel. It runs the kernel's own builder (build/<id>-build.mjs), takes the already-gated state and the source and kind tables the builder produced, and serializes them as { state, sources, kinds }. The self-contained kernel file inlines this so the same real gate runs in-page over exactly the claims the kernel grounded.",
-      "contract": "`node build/vendor-kernel.mjs <id>` dynamic-imports ./<id>-build.mjs, calls buildKernel(), and writes vendor/<id>/kernel-snapshot.json. Build layer; imports the kernel schema tables only to read the shapes the builder returns. Returns nothing; the file is the artifact."
+      "contract": "`node build/vendor-kernel.mjs <id> [--root DIR]` imports DIR/build/<id>-build.mjs (DIR defaults to this tree), calls buildKernel(), and writes DIR/vendor/<id>/kernel-snapshot.json. --root lets a kernel repository that pins epistack run this from vendor/epistack/build/. vendorKernel(id, root) is exported."
     },
     {
       "path": "build/build-detached-kernel.mjs",
