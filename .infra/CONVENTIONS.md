@@ -5,7 +5,7 @@ The conventions every A-Viable-Fork repository shares, vendored with the kit and
 ## Working
 
 - Run the gate before every commit: `node .infra/run.mjs` (or the repository's `scripts/check-all.mjs`, which forwards to it), with `--online` when the network is there. Commit only on PASS. [check: kit, and every check `infra.json` enables]
-- One concern per commit: a subject saying what changed, a body saying why. End with the attribution lines the session supplies. No model identifiers in commits, documents or code. Push only to the branch the session names; open a pull request only when asked.
+- One concern per commit: a subject saying what changed, a body saying why. End with the attribution lines the session supplies, kept as supplied. No model identifiers elsewhere in commits, documents or code, except where a model is the subject of the record (a run, a batch, a comparison). Push only to the branch the session names; open a pull request only when asked.
 - Notes from other repositories or sessions arrive dated in `docs/inbound/` and are proposals: verify, then fold in or decline, and say which.
 - Research reports and other model output are leads, not evidence: verify each source before anything lands on it.
 
@@ -13,6 +13,7 @@ The conventions every A-Viable-Fork repository shares, vendored with the kit and
 
 - No em or en dashes in authored text: commas, semicolons, colons, periods, or " - ". [check: dashes]
 - Say what a thing is, not what it is not. Terse prose; a list or table only for content that is list-shaped.
+- Banned phrases and cliches are listed in `.infra/phrases.json`, each with what to write instead; a repository adds its own under `checks.phrases.extra`. An agent may propose an entry; only the author rules one. [check: phrases, where enabled]
 - When something is dead, say so plainly; when it almost works, say where the gap is and what would close it.
 
 ## Claims (Repo-Infrastructure `CLAIMS.md`)
