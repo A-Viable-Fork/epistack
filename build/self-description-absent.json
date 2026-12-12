@@ -15,7 +15,8 @@
       "kernel/grounding/contamination.js": "the retired Stage 1 contamination fold, named as retired",
       "kernel/seat/parties.json": "a path in A-Viable-Fork/PDE, named as such",
       "kernel/analysis/assessment.js": "specified, not built, named as such",
-      "kernel/governance/local-source-classes.md": "a path in a consumer kernel, named as such"
+      "kernel/governance/local-source-classes.md": "a path in a consumer kernel, named as such",
+      "vendor/epistack": "the vendor root in a kernel repository that pins epistack, named as such"
     },
     "docs/substrate-map.md": {
       "docs/deliberation.md": "a planned file of the fork map, named as planned",

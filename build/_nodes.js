@@ -310,6 +310,10 @@ module.exports = [
     "type": "build"
   },
   {
+    "path": "build/check-pin.mjs",
+    "type": "build"
+  },
+  {
     "path": "build/check-licensing.mjs",
     "type": "build"
   },

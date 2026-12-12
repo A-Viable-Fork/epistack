@@ -8,7 +8,7 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 242. Import edges: 548. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 243. Import edges: 549. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
@@ -364,6 +364,7 @@ Nodes: 242. Import edges: 548. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-migrate.mjs` -> `kernel/store/state.mjs`  *(build -> kernel)*
 - `build/check-perturb.mjs` -> `corpora/lhc/lhc-cascade.js`  *(build -> corpus)*
 - `build/check-perturb.mjs` -> `kernel/motions/perturb.js`  *(build -> kernel)*
+- `build/check-pin.mjs` -> `build/emit-snapshot.mjs`  *(build -> build)*
 - `build/check-produce.mjs` -> `api/client-api.mjs`  *(build -> api)*
 - `build/check-produce.mjs` -> `api/providers/local-provider.mjs`  *(build -> api)*
 - `build/check-produce.mjs` -> `periphery/produce/mcp-server.mjs`  *(build -> periphery)*
