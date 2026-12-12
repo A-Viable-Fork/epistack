@@ -8,7 +8,7 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 233. Import edges: 505. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 234. Import edges: 507. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
@@ -244,6 +244,8 @@ Nodes: 233. Import edges: 505. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-demo.mjs` -> `kernel/analysis/reconciliation.mjs`  *(build -> kernel)*
 - `build/check-demo.mjs` -> `kernel/analysis/robustness.mjs`  *(build -> kernel)*
 - `build/check-demo.mjs` -> `kernel/composition/framing.mjs`  *(build -> kernel)*
+- `build/check-doc-enums.mjs` -> `kernel/schema/confidence.mjs`  *(build -> kernel)*
+- `build/check-doc-enums.mjs` -> `kernel/schema/tables.mjs`  *(build -> kernel)*
 - `build/check-eggs.mjs` -> `build/eggs-build.mjs`  *(build -> build)*
 - `build/check-eggs.mjs` -> `kernel/analysis/characterized-gaps.mjs`  *(build -> kernel)*
 - `build/check-eggs.mjs` -> `kernel/analysis/reconciliation.mjs`  *(build -> kernel)*

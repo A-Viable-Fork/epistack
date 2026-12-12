@@ -416,5 +416,9 @@ module.exports = [
   {
     "path": "build/check-glossary.mjs",
     "type": "build"
+  },
+  {
+    "path": "build/check-doc-enums.mjs",
+    "type": "build"
   }
 ];
