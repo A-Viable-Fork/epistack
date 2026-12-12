@@ -1937,7 +1937,7 @@ function createLocalProvider(snapshot) {
   }
 
   // propose(proposedClaim): build the judge's claim + supports, run the gate, return the receipt.
-  //   proposedClaim = { statement, kind, citation?, contributor_id?, declared_grade?,
+  //   proposedClaim = { statement, kind, citation? | source_id?, contributor_id?, declared_grade?,
   //                      supports?: [ identity | { to_identity, declared_grade? } ] }
   function propose(proposedClaim) {
     const p = proposedClaim || {};
@@ -1947,7 +1947,13 @@ function createLocalProvider(snapshot) {
     // a citation becomes the claim's own basis: a distinct-party checking record on a cited source,
     // which is what raises an otherwise-asserted claim. No citation, no checking record, so asserted.
     const cited = p.citation && String(p.citation).trim();
-    const source_id = cited ? "judge:cite:" + slug(cited) : "judge:unsourced";
+    // a bound source_id names a row already in the table (an ingested work): the claim rests on that
+    // row directly, nothing is synthesized, and a name the table lacks is declined, never invented.
+    const bound = p.source_id && String(p.source_id);
+    if (bound && cited) return { decision: "declined", error: "name a citation or a source_id, not both", findings: [], grade_table: [] };
+    if (bound && !snapshot.sources.some((r) => r.source_id === bound))
+      return { decision: "declined", error: "source_id '" + bound + "' has no row in the source table", findings: [], grade_table: [] };
+    const source_id = bound || (cited ? "judge:cite:" + slug(cited) : "judge:unsourced");
     const source_class = cited ? "peer-reviewed" : "testimony";
     const checking_records = cited
       ? [{ checker_id: "judge-citation", method_class: "data-audit", method: String(cited), checked_at_state: "snapshot", outcome: "confirms", independence: "distinct-party" }]
@@ -1977,7 +1983,8 @@ function createLocalProvider(snapshot) {
 
     // the judge's source enters the table for this decision so the gate can price it; the snapshot
     // sources are unchanged (adding a row leaves every existing claim's derivation identical).
-    const tables = { kindTable, sourceTable: makeSourceTable([...snapshot.sources, { source_id, source_class, rests_on: [] }]) };
+    const tables = bound ? baseTables
+      : { kindTable, sourceTable: makeSourceTable([...snapshot.sources, { source_id, source_class, rests_on: [] }]) };
     const contribution = { hash: claim.hash, entries: [claim], links };
     const view = storeViewOf(state, tables);
     try {
@@ -1987,6 +1994,7 @@ function createLocalProvider(snapshot) {
     }
     const receipt = decide(contribution, view, {});
     receipt.proposed_identity = claim.identity; // so the client can find its row in the grade table
+    if (bound) receipt.proposed_source_id = bound; // only when bound, so an unbound receipt is unchanged
     return receipt;
   }
 

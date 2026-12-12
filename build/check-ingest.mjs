@@ -117,6 +117,23 @@ ok(proposedRow.earned_grade === "checked", `the claim citing the ingested source
 console.log(`       cited work: ${ingested.source_id} (${ingested.source_class})`);
 console.log(`       claim earned: ${proposedRow.earned_grade}; gate decision: ${receipt.decision}`);
 
+// [6] the binding: an authored claim names the ingested row as its own source_id, with no synthesized
+//   citation row, and a source_id the table lacks is declined rather than invented.
+console.log("\n[6] an authored claim binds its source_id directly to the ingested row");
+const bound = api.propose({
+  statement: "The ingested preprint reports a reproducibility signal on its full sample.",
+  kind: "measurement",
+  source_id: ingested.source_id,
+});
+ok(!bound.error, `the bound proposal returned a receipt (${bound.error || "no error"})`);
+ok(bound.proposed_source_id === ingested.source_id, `the claim's source_id is the ingested row's own id (${bound.proposed_source_id})`);
+const boundRow = (bound.grade_table || []).find((g) => g.identity === bound.proposed_identity) || {};
+ok(boundRow.earned_grade === "asserted", `with no checking record the bound claim earns what its source gives it, asserted ('${boundRow.earned_grade}')`);
+const missing = api.propose({ statement: "A claim naming a source the table lacks.", kind: "measurement", source_id: "src:not-ingested" });
+ok(missing.decision === "declined" && /no row/.test(missing.error || ""), `a source_id absent from the table is declined, not invented (${missing.error})`);
+const both = api.propose({ statement: "A claim naming both a citation and a source.", kind: "measurement", source_id: ingested.source_id, citation: "x" });
+ok(both.decision === "declined", `a proposal naming both a citation and a source_id is declined: one basis, stated once (${both.error})`);
+
 console.log("\n" + H);
 if (fails) { console.log(`check-ingest: ${fails} FAILURE(S)`); process.exit(1); }
 console.log("verified: the connector produces valid source rows makeSourceTable accepts, each with a link back and no");

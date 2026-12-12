@@ -52,6 +52,7 @@ export function proposeToolDefinition(kinds) {
         statement: { type: "string", description: "a single, checkable claim in one sentence" },
         kind: { type: "string", enum: kindList, description: "the claim's kind, one the kernel declares" },
         citation: { type: "string", description: "an optional source the claim cites, entered as its own basis" },
+        source_id: { type: "string", description: "an optional source row already in the kernel's table (an ingested work) the claim rests on; exclusive with citation" },
         contributor_id: { type: "string", description: "who authored the claim (an agent id, for provenance)" },
         declared_grade: { type: "string", enum: GRADES, description: "the grade the author claims; the gate may earn less" },
         supports: { type: "array", items: SUPPORT_ITEM, description: "existing claims this claim rests on" },
