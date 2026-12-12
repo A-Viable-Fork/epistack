@@ -123,7 +123,7 @@ permissions:
   journal       path to the signed change journal; every change is itself a function the table governs
 ```
 
-Functions are the command set's names: `paper.init`, `kernel.add`, `kernel.remove`, `kernel.swap`, `kernel.pin`, `pack.make`, `pack.use`, `pack.pin`, `claim.select`, `claim.order`, `claim.role`, `section.add`, `section.move`, `link.add`, `link.remove`, `link.confirm`, `link.audit`, `flag.clear`, `view.set`, `lens.set`, `prose.write`, `compile`, `disclose`, `permissions.set`.
+Functions are the command set's names: `paper.init`, `paper.check`, `kernel.add`, `kernel.remove`, `kernel.swap`, `kernel.pin`, `pack.make`, `pack.use`, `pack.pin`, `claim.select`, `claim.order`, `claim.role`, `section.add`, `section.move`, `link.add`, `link.remove`, `link.confirm`, `link.audit`, `flag.clear`, `view.set`, `lens.set`, `prose.write`, `compile`, `disclose`, `permissions.set`.
 
 **Rulings it carries.** A paper starts with an empty table and no default preset; the person makes and saves presets, or imports one from a venue's or organization's rules [ruling: operator, 2026-12-11]. Every function, prose included, can be allowed or barred per actor, and a human alone must be able to do everything [ruling: operator, 2026-12-11].
 
