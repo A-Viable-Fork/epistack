@@ -8,7 +8,7 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 241. Import edges: 538. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 242. Import edges: 547. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
@@ -368,6 +368,15 @@ Nodes: 241. Import edges: 538. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-produce.mjs` -> `api/providers/local-provider.mjs`  *(build -> api)*
 - `build/check-produce.mjs` -> `periphery/produce/mcp-server.mjs`  *(build -> periphery)*
 - `build/check-produce.mjs` -> `periphery/produce/propose-tool.mjs`  *(build -> periphery)*
+- `build/check-question.mjs` -> `corpora/_shared/common-types.js`  *(build -> corpus)*
+- `build/check-question.mjs` -> `kernel/gate/gate.mjs`  *(build -> kernel)*
+- `build/check-question.mjs` -> `kernel/schema/glossary.mjs`  *(build -> kernel)*
+- `build/check-question.mjs` -> `kernel/schema/records.mjs`  *(build -> kernel)*
+- `build/check-question.mjs` -> `kernel/schema/tables.mjs`  *(build -> kernel)*
+- `build/check-question.mjs` -> `kernel/schema/type-hash.mjs`  *(build -> kernel)*
+- `build/check-question.mjs` -> `kernel/store/apply.mjs`  *(build -> kernel)*
+- `build/check-question.mjs` -> `kernel/store/decay.mjs`  *(build -> kernel)*
+- `build/check-question.mjs` -> `kernel/store/state.mjs`  *(build -> kernel)*
 - `build/check-reconcile.mjs` -> `api/client-api.mjs`  *(build -> api)*
 - `build/check-reconcile.mjs` -> `api/providers/local-provider.mjs`  *(build -> api)*
 - `build/check-reconcile.mjs` -> `build/eggs-build.mjs`  *(build -> build)*

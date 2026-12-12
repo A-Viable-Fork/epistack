@@ -77,6 +77,9 @@ export const KINDS = {
   attribution: {
     description: "a claim that a source states a proposition under conditions, settled by reading the text against a receipt; it needs a locator and receipts, and it is a claim apart from the proposition, which it grounds only through a supports link a holder writes.",
     ceiling: "checked",
+  },  question: {
+    description: "an open question, held as a claim at the lattice floor so it grounds nothing; a claim that becomes, or partly becomes, a question says so with a becomes link.",
+    ceiling: "ungraded",
   },
 };
 
@@ -107,6 +110,8 @@ export const LINKS = {
   },
   "replies-to": {
     description: "attaches a comment to another comment, continuing a thread; it carries no support role by construction, the same as comments-on.",
+  },  becomes: {
+    description: "marks a claim as having become, or partly become, an open question; an optional part names which part. It enters no grade fold, so a claim keeps its grade and the question earns nothing from it.",
   },
 };
 
