@@ -123,7 +123,7 @@ permissions:
   journal       path to the signed change journal; every change is itself a function the table governs
 ```
 
-Functions are the command set's names: `paper.init`, `paper.check`, `kernel.add`, `kernel.remove`, `kernel.swap`, `kernel.pin`, `pack.make`, `pack.use`, `pack.pin`, `claim.select`, `claim.order`, `claim.role`, `section.add`, `section.move`, `link.add`, `link.remove`, `link.confirm`, `link.audit`, `flag.clear`, `view.set`, `lens.set`, `prose.write`, `compile`, `disclose`, `permissions.set`.
+Functions are the command set's names: `paper.init`, `paper.check`, `kernel.add`, `kernel.remove`, `kernel.swap`, `kernel.pin`, `pack.make`, `pack.use`, `pack.pin`, `claim.select`, `claim.order`, `claim.role`, `section.add`, `section.move`, `link.add`, `link.remove`, `link.confirm`, `link.audit`, `flag.list`, `flag.clear`, `view.set`, `lens.set`, `prose.write`, `prose.classify`, `compile`, `disclose`, `permissions.set`.
 
 **Rulings it carries.** A paper starts with an empty table and no default preset; the person makes and saves presets, or imports one from a venue's or organization's rules [ruling: operator, 2026-12-11]. Every function, prose included, can be allowed or barred per actor, and a human alone must be able to do everything [ruling: operator, 2026-12-11].
 
@@ -135,13 +135,14 @@ Functions are the command set's names: `paper.init`, `paper.check`, `kernel.add`
 
 ```
 { "at": ISO time, "actor": {"class": "author|collaborator|model", "id": string},
-  "op": "add|confirm|remove",
-  "span": {"file": path, "paragraph": n, "hash": sha256 of the paragraph's prose at this moment},
+  "op": "add|confirm|remove|move",
+  "span": {"file": path, "occurrence": n-th token of this claim in the file, "paragraph": n,
+           "hash": sha256 of the paragraph's prose (scaffold tokens stripped) at this moment},
   "claim": {"ref": "race:QN6", "identity": claim identity, "version": sha256 of statement plus standing at the pin},
   "table": sha256 of the permission table in force }
 ```
 
-A link is stale when the paragraph's current hash differs from `span.hash` (passage edited), or the claim's version at the current pin differs from `claim.version` (claim changed upstream). Because claim identity is kind plus statement and a restatement joins identities (read, `kernel/schema/canonical.mjs` and the restatement link kind), the ledger keys on the kernel's local id and follows restatement closure, so an upstream rewording keeps its links and raises a flag. Propagation follows link kinds: `supports` is the only kind in the grade fold and `depends-on` feeds the currency check (read, `kernel/schema/records.mjs` header and LINK_KINDS); the rest log and do not flag.
+A link is the n-th token of its claim in one section file; `move` renumbers it when a token is inserted or removed ahead of it. Knowledge-Game branch `claude/trellising-cli` builds this shape. A link is stale when the paragraph's current hash differs from `span.hash` (passage edited), or the claim's version at the current pin differs from `claim.version` (claim changed upstream). Because claim identity is kind plus statement and a restatement joins identities (read, `kernel/schema/canonical.mjs` and the restatement link kind), the ledger keys on the kernel's local id and follows restatement closure, so an upstream rewording keeps its links and raises a flag. Propagation follows link kinds: `supports` is the only kind in the grade fold and `depends-on` feeds the currency check (read, `kernel/schema/records.mjs` header and LINK_KINDS); the rest log and do not flag.
 
 **Operator question Q5-1.** Is the paragraph the right unit for the span hash? Trellising stage 2 measures it (it stops if clearing flags costs more than about a minute per writing hour).
 
