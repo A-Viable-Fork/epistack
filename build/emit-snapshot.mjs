@@ -1,20 +1,21 @@
 // Role: the standalone snapshot emit. Writes the kernel snapshot { state, sources, kinds } that
-//   vendor-kernel.mjs already stages for inlining as a fetchable <id>.snapshot.json, so a fat client
-//   loads a community's kernel from static hosting and runs the REAL gate on device through
-//   createLocalProvider. This exposes what the build already computes; it touches no gate, grounding,
-//   or crossing, and reimplements no staging.
-// Contract: `node build/emit-snapshot.mjs <id> [outfile]` writes <id>.snapshot.json (or outfile):
-//   { kernel_id, snapshot_hash, state, sources, kinds }. Build layer (may use node builtins); reuses
-//   vendorKernel for the staged object and the one named hash for snapshot_hash. emitSnapshot(id) is
-//   exported for the oracle. Returns { dest, snapshot, kernel_id, snapshot_hash }.
-// Invariant: the staged object is vendor-kernel's, unchanged. snapshot_hash is the one named hash over
-//   the canonical content { state, sources, kinds }, so a mutated snapshot fails verification. If
-//   vendor-kernel's staged object differs from the local-provider's expected { state, sources, kinds }
-//   shape in any field, this stops and reports rather than adapting silently.
+//   vendor-kernel.mjs stages, as a fetchable <id>.snapshot.json, so a fat client runs the REAL gate on
+//   device through createLocalProvider. Touches no gate, grounding or crossing; reimplements no staging.
+// Contract: `node build/emit-snapshot.mjs <id> [outfile]` writes { kernel_id, snapshot_hash, gate, state,
+//   sources, kinds }. emitSnapshot(id) returns { dest, snapshot, kernel_id, snapshot_hash }. gate is
+//   gateIdentity(): { kernel_hash, kernel_files, commit }; kernel_hash is sha256 over every kernel/ file's
+//   path and content hash, sorted by path; commit is HEAD when kernel/ is clean, else null.
+// Invariant: the staged object is vendor-kernel's, unchanged; snapshot_hash is the one named hash over
+//   { state, sources, kinds }, so a mutated snapshot fails verification. gate sits beside the hashed
+//   content, never inside it, so adding it moved no snapshot_hash; verifyGate(parsed, root) recomputes
+//   kernel_hash from a kernel/ tree, so a fork that changes its gate shows a new hash. A staged object
+//   whose shape differs from the local provider's expected one stops and reports, never adapts.
 "use strict";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { vendorKernel } from "./vendor-kernel.mjs";
 import { hashOf } from "../kernel/schema/canonical.mjs";
 
@@ -23,6 +24,42 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // the local provider consumes exactly these three fields (api/providers/local-provider.mjs); if the
 // staged object grows or drops one, the snapshot would not load, so this is a stop-and-report gate.
 const EXPECTED_FIELDS = ["state", "sources", "kinds"];
+
+// every file under <root>/kernel/, as { path, sha256 } with "/" separators, sorted by path.
+function kernelFiles(root) {
+  const base = join(root, "kernel");
+  const out = [];
+  const walk = (d) => {
+    for (const name of readdirSync(d).sort()) {
+      const p = join(d, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else out.push({ path: relative(root, p).split(sep).join("/"), sha256: createHash("sha256").update(readFileSync(p)).digest("hex") });
+    }
+  };
+  walk(base);
+  return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
+
+// the gate's identity: one sha256 over "path<TAB>sha256<LF>" for every kernel file, so two repositories
+// holding byte-identical kernels report the same hash whatever their commits.
+export function gateIdentity(root = ROOT) {
+  const files = kernelFiles(root);
+  const kernel_hash = createHash("sha256").update(files.map((f) => `${f.path}\t${f.sha256}\n`).join("")).digest("hex");
+  let commit = null;
+  try {
+    const dirty = execFileSync("git", ["-C", root, "status", "--porcelain", "--", "kernel"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    if (!dirty) commit = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch { commit = null; }
+  return { kernel_hash, kernel_files: files.length, commit };
+}
+
+// does a parsed snapshot name the gate held in <root>/kernel/? Checks kernel_hash only: the commit is
+// where the bytes were read, and differs between repositories that hold the same gate.
+export function verifyGate(parsed, root = ROOT) {
+  if (!parsed || !parsed.gate || typeof parsed.gate.kernel_hash !== "string") return { ok: false, reason: "no gate record" };
+  const local = gateIdentity(root).kernel_hash;
+  return { ok: local === parsed.gate.kernel_hash, local, stored: parsed.gate.kernel_hash };
+}
 
 export async function emitSnapshot(id, outfile) {
   const { snapshot } = await vendorKernel(id); // vendor-kernel's staged { state, sources, kinds }
@@ -33,7 +70,7 @@ export async function emitSnapshot(id, outfile) {
 
   const content = { state: snapshot.state, sources: snapshot.sources, kinds: snapshot.kinds };
   const snapshot_hash = hashOf(content); // the one named hash over the canonical content
-  const out = { kernel_id: id, snapshot_hash, ...content };
+  const out = { kernel_id: id, snapshot_hash, gate: gateIdentity(ROOT), ...content };
   const dest = outfile || join(ROOT, `${id}.snapshot.json`); // outfile as given (cwd-relative), else ROOT/<id>.snapshot.json
   writeFileSync(dest, JSON.stringify(out));
   return { dest, snapshot: out, kernel_id: id, snapshot_hash };
@@ -51,5 +88,5 @@ if (process.argv[1] && process.argv[1].endsWith("emit-snapshot.mjs")) {
   if (!id) { console.error("usage: node build/emit-snapshot.mjs <id> [outfile]"); process.exit(1); }
   const { dest, snapshot, snapshot_hash } = await emitSnapshot(id, process.argv[3]);
   const s = snapshot.state;
-  console.log(`wrote ${dest} (${JSON.stringify(snapshot).length} bytes): ${s.entries.length} claims, ${s.links.length} links, ${snapshot.sources.length} sources, ${snapshot.kinds.length} kinds, snapshot_hash ${snapshot_hash.slice(0, 16)}`);
+  console.log(`wrote ${dest} (${JSON.stringify(snapshot).length} bytes): ${s.entries.length} claims, ${s.links.length} links, ${snapshot.sources.length} sources, ${snapshot.kinds.length} kinds, snapshot_hash ${snapshot_hash.slice(0, 16)}, gate ${snapshot.gate.kernel_hash.slice(0, 16)}`);
 }
