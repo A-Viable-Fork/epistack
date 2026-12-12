@@ -4,10 +4,12 @@
 //   scaffolder is dumb: it emits files and checks only well-formedness; all rule-checking is deferred to
 //   the real gate and the real check it runs, so an unadopted type or a bad source class fails loudly in
 //   the check, not here.
-// Contract: `node scaffolder/new-kernel.mjs <config.json> [--clean] [--kernel-import P] [--corpus-import P]`.
+// Contract: `node scaffolder/new-kernel.mjs <config.json> [--clean | --tables-only] [--kernel-import P] [--corpus-import P]`.
 //   Emits into the repo tree (the generated build files reach the kernel through ../kernel, or P, and the
 //   corpus through ../corpora/<id>, or P; every claim-spec key but `ref` reaches the record), runs
 //   build/check-<id>.mjs, and exits with its code. --clean removes the generated files after checking (for demos that must leave no residue).
+//   --tables-only rewrites corpora/<id>/tables.js from the config and touches nothing else, so a kernel whose claims
+//   file is filled can take a new kind without losing its claims (inbound docket IN-050); it runs no check.
 // Invariant: the generator holds no copy of the kernel's rules. It bakes adopted type-hashes from the
 //   shared subtree at generation time (adoption pins the hash and freezes meaning), and emits whatever
 //   the config declares; the real check is the enforcer.
@@ -24,13 +26,15 @@ const { COMMON_BUNDLES, COMMON_TYPE_HASHES } = require(join(ROOT, "corpora/_shar
 
 const args = process.argv.slice(2);
 const clean = args.includes("--clean");
+const tablesOnly = args.includes("--tables-only");
+if (clean && tablesOnly) { console.error("new-kernel: --tables-only keeps the claims file, which --clean would remove; give one or the other"); process.exit(2); }
 // the import paths the generated build and check files use, relative to build/. A consumer that keeps the
 // kernel under vendor/kernel, or a corpus outside corpora/<id>, names its layout here instead of rewriting
 // the generated files by hand (A-Viable-Fork/Knowledge-Game build/found-community.mjs did, until this).
 const opt = (name) => { const i = args.indexOf(name); return i === -1 ? undefined : args[i + 1]; };
 const VALUED = ["--kernel-import", "--corpus-import"];
 const configPath = args.find((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]));
-if (!configPath) { console.error("usage: node scaffolder/new-kernel.mjs <config.json> [--clean] [--kernel-import ../vendor/kernel] [--corpus-import ../path/to/corpus]"); process.exit(2); }
+if (!configPath) { console.error("usage: node scaffolder/new-kernel.mjs <config.json> [--clean | --tables-only] [--kernel-import ../vendor/kernel] [--corpus-import ../path/to/corpus]"); process.exit(2); }
 
 // ---- read the config; check only well-formedness, never the kernel's rules ----
 const config = JSON.parse(readFileSync(resolve(configPath), "utf8"));
@@ -75,6 +79,10 @@ const tablesSrc = head(
 ) +
 `\nconst KINDS = ${J(kindRows)};\n\nconst SOURCES = ${J(sources)};\n\n// the shared common kinds this kernel adopts (names), and the type-hashes pinned at adoption.\nconst ADOPTED = ${J(adopted)};\nconst ADOPTED_HASHES = ${J(adoptedHashes)};\n\n// time-lock and standing (F5): the one clean free parameter, no grounding consequence.\nconst TIME_LOCK = ${J(timeLock)};\n\nmodule.exports = { KINDS, SOURCES, ADOPTED, ADOPTED_HASHES, TIME_LOCK };\n`;
 writeFileSync(join(corpusDir, "tables.js"), tablesSrc);
+if (tablesOnly) {
+  console.log(`regenerated ${join(corpusDir, "tables.js").slice(ROOT.length + 1)} only; the claims file, build and check are untouched, and no check was run`);
+  process.exit(0);
+}
 
 // ---- emit corpora/<id>/<id>-data.js (the empty claims-and-links skeleton) ----
 const dataSrc = head(
