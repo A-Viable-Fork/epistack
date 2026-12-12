@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 242,
-  "edgeCount": 589,
+  "nodeCount": 243,
+  "edgeCount": 590,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -1367,6 +1367,13 @@
       "group": null,
       "role": "the oracle for what the consumers built and this repository took back: Physics's source classes and computation pack, its staleness reading (computeCurrency) and lineage lint (lintSourceTable); Knowledge- Game's governance hash, contribution ladder and scaffolder options; EpiTrellis's reader tolerance and instrument stamp. It also holds this repository's own corpora to the currency, decay and lineage readings.",
       "contract": "`node build/check-upstreamed.mjs` exits non-zero on any failure. The scaffolder case runs in a temporary copy of the tree, so nothing here writes to this one."
+    },
+    {
+      "path": "build/check-pin.mjs",
+      "type": "build",
+      "group": null,
+      "role": "the oracle for the pin tools a kernel repository copies from scaffolder/pin/: vendor-substrate pins epistack's kernel/ at one commit, check-substrate holds the copy to the lock, extract reproduces receipt text.",
+      "contract": "`node build/check-pin.mjs` exits non-zero on any failure. It builds a throwaway source repository from this tree's kernel/ and LICENSE and a throwaway consumer, so nothing here writes to this tree."
     },
     {
       "path": "build/check-licensing.mjs",
@@ -4078,6 +4085,13 @@
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "corpus"
+    },
+    {
+      "from": "build/check-pin.mjs",
+      "to": "build/emit-snapshot.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "build"
     },
     {
       "from": "build/check-produce.mjs",
