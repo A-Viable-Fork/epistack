@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 233,
-  "edgeCount": 546,
+  "nodeCount": 234,
+  "edgeCount": 548,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -1479,6 +1479,13 @@
       "group": null,
       "role": "the self-describing-vocabulary oracle (DESCRIBE-1). Verifies the glossary is complete against the real schema (every grade, claim kind, and link kind explained, no entry naming one the schema does not carry), that the declared-vs-earned concept names both sides of the distinction and frames the divergence as a finding, that the client contract's glossary() serves the kernel's export unchanged, and that the worked example (a real covid mode-split pair) is printed from data, not invented.",
       "contract": "`node build/check-glossary.mjs` exits non-zero on any failure, naming it."
+    },
+    {
+      "path": "build/check-doc-enums.mjs",
+      "type": "build",
+      "group": null,
+      "role": "the oracle that holds documents to the kernel's own enumerations (inbound docket IN-003): a list of source classes in a document names exactly the classes `makeSourceTable` accepts, and a kind's ceiling named in prose (\"a kind at X\", \"ceilinged at X\") is a position of the grade lattice or a named floor of it.",
+      "contract": "`node build/check-doc-enums.mjs` exits non-zero naming each document, line and drifted name. It also runs two invented passages, one drifted and one current, so the check is seen to fail and to pass."
     },
     {
       "path": "docs/document-style-guide.md",
@@ -3175,6 +3182,20 @@
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "build"
+    },
+    {
+      "from": "build/check-doc-enums.mjs",
+      "to": "kernel/schema/tables.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-doc-enums.mjs",
+      "to": "kernel/schema/confidence.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
     },
     {
       "from": "build/check-eggs.mjs",
