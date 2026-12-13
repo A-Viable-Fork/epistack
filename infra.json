@@ -9,7 +9,9 @@
       "exclude": ["vendor/katex/**"],
       "emailAllow": ["^noreply@anthropic\\.com$", "^noreply@github\\.com$", "^[\\w.-]+@users\\.noreply\\.github\\.com$", "^ingest@epistack\\.local$"]
     },
-    "headers": {}
+    "headers": {},
+    "phrases": {},
+    "local-ci": { "skip": [{ "match": "emit-snapshot\\.mjs self _site/", "reason": "builds the Pages site into _site/, which only the deploy job uses" }] }
   },
   "local": [
     { "name": "epistack", "run": "build/check-all.mjs" }
