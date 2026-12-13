@@ -24,7 +24,7 @@
 //   metered reads; a local check's reads are unseen and show as "-"), and bytes of output the gate prints
 //   for it. Each check's human line ends with `[ms, files, bytes]` (`"cost": false` in infra.json drops it);
 //   --cost prints the full table; --cost-json FILE writes it as JSON for tools/catalogue.mjs.
-//   Default on (0.13.0): the checks in DEFAULT_ON (instructions-budget) run unless infra.json sets them to
+//   Default on (0.13.0): the checks in DEFAULT_ON (instructions-budget; attention from 0.15.0) run unless infra.json sets them to
 //   false, after the checks it names. A check may return `notes`, printed after its warnings and never counted.
 //   Budgets: `checks.<name>.budget_ms`, `local[].budget_ms`, `budget: { total_ms, fail }`. Over budget is
 //   a warning; with `budget.fail: true` it fails the check (the total, a result named "budget").
@@ -64,11 +64,13 @@ import imports from "./checks/imports.mjs";
 import pins from "./checks/pins.mjs";
 import instructionsBudget from "./checks/instructions-budget.mjs";
 import localCi from "./checks/local-ci.mjs";
+import facts from "./checks/facts.mjs";
 import kit from "./checks/kit.mjs";
+import attention from "./checks/attention.mjs";
 
-export const CHECKS = { dashes, leak, provenance, receipts, freshness, headers, docgraph, corrections, "lean-audit": leanAudit, repomap, tokens, instructions, phrases, imports, pins, "instructions-budget": instructionsBudget, "local-ci": localCi };
+export const CHECKS = { dashes, leak, provenance, receipts, freshness, headers, docgraph, corrections, "lean-audit": leanAudit, repomap, tokens, instructions, phrases, imports, pins, "instructions-budget": instructionsBudget, "local-ci": localCi, facts, attention };
 // Checks that run unless infra.json sets them to false (0.13.0); each only reads, and warns unless configured to fail.
-export const DEFAULT_ON = ["instructions-budget"];
+export const DEFAULT_ON = ["instructions-budget", "attention"];
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const VERSION = readFileSync(join(HERE, "VERSION"), "utf8").trim();
 
