@@ -6,6 +6,7 @@ The conventions every A-Viable-Fork repository shares, vendored with the kit and
 
 - Run the gate before every commit: `node .infra/run.mjs` (or the repository's `scripts/check-all.mjs`, which forwards to it), with `--online` when the network is there. Commit only on PASS. [check: kit, and every check `infra.json` enables]
 - One concern per commit: a subject saying what changed, a body saying why. End with the attribution lines the session supplies, kept as supplied. No model identifiers elsewhere in commits, documents or code, except where a model is the subject of the record (a run, a batch, a comparison). Push only to the branch the session names; open a pull request only when asked.
+- Before planning work in a repository, read its flags: `node .infra/run.mjs --online` prints what the latest cross-repository scan raised there. They are proposals, not rulings. [check: attention]
 - Notes from other repositories or sessions arrive dated in `docs/inbound/` and are proposals: verify, then fold in or decline, and say which.
 - Research reports and other model output are leads, not evidence: verify each source before anything lands on it.
 
@@ -39,6 +40,7 @@ The conventions every A-Viable-Fork repository shares, vendored with the kit and
 
 - **The repository describes itself.** Every code file opens with a `Role:` header (and `Contract:` and `Invariant:` where they say something); every other file and directory has a line in `repo-map-manifest.json`; `REPO-MAP.md` is generated from both. [check: headers, repomap]
 - **Generated files are never edited by hand.** Regenerate them with the command that made them. [check: freshness]
+- **Stated facts follow the tree.** A count, version or date the tree can compute is written as a fact span (`<!-- fact:NAME -->VALUE<!-- /fact -->`, refreshed by `node .infra/tools/refresh.mjs`), a past value as a reading at its commit, and a status stamp covers every dated line beneath it. [check: facts, where enabled]
 - **The checker is not the checked.** A check whose authority matters runs from outside the tree it judges (the kit pin is verified from Repo-Infrastructure; Lean audits are written where Lean runs). An in-tree check is a tripwire, not an authority.
 - **Readings, never standing.** A number (a score, a weight, a probability) may be shown beside a grade; it never enters the grade.
 - **A check states what it rests on.** A check that assumes another declares it, and is an error without it.
