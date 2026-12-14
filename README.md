@@ -9,6 +9,12 @@ Depended on by: []
 
 EpiStack is a knowledge kernel: a typed claim graph whose gate admits a claim only if it grounds, with every claim's standing recomputable by anyone from the public graph. Every claim is a node carrying its kind, its verification state, its provenance and its history (its origin, the crossings between regions, and the forks that retyped it), so a standing is a traceable chain back to a floor rather than a bare verdict. One shared typed schema lets uncoordinated investigations accrete onto a single map, and lets independently governed communities compose through the gate without trusting each other.
 
+<!-- layers:begin -->
+## Where this fits
+
+epistack is a protocol for any group that wants its claims graded by their support rather than by who made them. A gate admits a claim only when it grounds, anyone can recompute every standing from the public graph, and two communities can share claims without either importing the other's authority.
+<!-- layers:end -->
+
 The machinery is general. A domain is data: a corpus of typed claims and edges, and the parameters a community chooses for itself (its type system, standing rules, origin stance, identity policy). The schema, the gate, the grounding rule and the crossing stay the same whatever the domain, and the worked cases in `corpora/` are instances, the kernel's own mathematics among them.
 
 What is built and what is specified is in [the Status Ledger](docs/status-ledger.md), the single source of build truth. The normative protocol is [the Protocol Specification](docs/protocol-spec.md).
@@ -22,6 +28,41 @@ Each is falsifiable by a check you run rather than an argument you weigh.
 **A claim crosses a community boundary without importing the source's authority.** An imported claim arrives untyped at the floor and grounds nothing until an owned local fork re-types it, so no kernel can launder standing into another by exporting it (`build/check-crossing.mjs`, `build/check-composition.mjs`; `node build/gate-demo.mjs` runs a crossing between two contributors).
 
 **A view cannot modify trust.** Reading, ranking, filtering, rendering and contesting move no grade; admitting a contest leaves every pre-existing grade byte-identical (`build/check-fork-contest.mjs`).
+
+## Two worked examples
+
+**Two contributors, one conclusion.** Two people who never coordinated each submit support for the same conclusion through the gate.
+
+```
+$ node build/gate-demo.mjs
+[contribution A: vantage A supports the conclusion]  decision: ACCEPTED
+   28bfa56e53  declared=corroborated  earned=corroborated  (S=corroborated, B=none)
+   1fce9ea0b7  declared=checked  earned=checked  (S=asserted, B=checked)
+
+[contribution B: an independent vantage B supports the same conclusion]  decision: ACCEPTED
+   5a513527b6  declared=checked  earned=checked  (S=asserted, B=checked)
+   corroboration on 28bfa56e53: disjoint, effective_count=2
+
+The conclusion earns corroborated because two contributors with disjoint source footprints
+(DS-A, DS-B) each deliver support: independence raises the delivery, mechanically, no model in the loop.
+```
+
+The conclusion earns corroborated because the two supports rest on disjoint sources. The gate computes that from the graph alone, so anyone rerunning it gets the same grade.
+
+**A claim crossing between communities.** One community imports a claim from another that types it differently.
+
+```
+$ node build/check-crossing.mjs
+[2] unpinned crossing: untyped, grounds nothing
+  ok   the crossing arrives untyped (got untyped)
+  ok   a B claim resting on the untyped crossing inherits untyped, grounding nothing (got ungraded)
+
+[3] the fork restores standing (adoption confers it)
+  ok   after the fork, the same crossing is native (got native)
+  ok   a B claim resting on the forked claim now grounds (got settled)
+```
+
+The imported claim arrives with no standing of its own in the receiving community, so nothing built on it grounds. Once the receiver forks the claim into its own types, it grounds there, on the receiver's terms. (Output trimmed to the two steps shown.)
 
 ## Fixed and free
 
