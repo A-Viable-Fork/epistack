@@ -1,7 +1,7 @@
 // Role: the typed-repository-map oracle. Assembles the node manifests, validates them, checks
 //   coverage both ways, DERIVES the import edges from the real source, verifies every edge against
 //   the trust-boundary invariants, checks the declared runtime flows for supporting evidence, and
-//   emits the generated map (docs/repo-map.generated.json + docs/repo-map.md).
+//   emits the generated map (docs/repo-map.generated.json + REPO-MAP.md at the root).
 // Contract: `node build/check-map.mjs`. Exits 0 if everything holds, 1 with a named report. Writes
 //   the two generated artifacts each run; role and contract are parsed from module head comments.
 // Invariant: the trust boundary is a machine-checked property of the real import graph: no path
@@ -151,7 +151,7 @@ md.push("\n## Runtime flows (declared, not static imports)\n");
 for (const e of flowEdges.sort((a, b) => (a.type + a.from).localeCompare(b.type + b.from)))
   md.push(`- \`${e.from}\` **${e.type}** \`${e.to}\``);
 md.push("");
-writeFileSync(join(ROOT, "docs/repo-map.md"), md.join("\n"));
+writeFileSync(join(ROOT, "REPO-MAP.md"), md.join("\n"));
 
 // ---- report ----
 console.log(`repo map: ${nodes.length} nodes, ${importEdges.length} import edges, ${flowEdges.length} flow edges.`);
@@ -162,5 +162,5 @@ if (fails.length) {
 }
 console.log("verified: every periphery module reaches the graph only through the read and propose contract, never past it to the truth fields.");
 console.log("OK: coverage holds both ways, every import edge satisfies the trust boundary, every flow is supported.");
-console.log("wrote docs/repo-map.generated.json and docs/repo-map.md");
+console.log("wrote docs/repo-map.generated.json and REPO-MAP.md");
 process.exit(0);

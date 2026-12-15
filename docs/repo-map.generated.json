@@ -1044,7 +1044,7 @@
       "type": "build",
       "group": null,
       "role": "the documentation-graph oracle (Prompt 37). Verifies the two typed dependency chains the document-style-guide defines, by their two different truth conditions. The argument chain is authored and checked for SYMMETRY: every \"Depends on\" edge has its \"Depended on by\" backlink and vice versa (the dangling-citation check, the documentation analog of the contamination the kernel forbids). The code chain is derived and checked for AGREEMENT with the real imports: every declared code edge is a real cross-directory import and every such import is declared.",
-      "contract": "`node build/check-docs.mjs`. Exits 0 if both graphs hold, 1 with a named report. Reads the front-matter header of every tracked .md document; the generated repo map (docs/repo-map.md) is excluded per the guide. Pure over the tree; imports nothing from the repo."
+      "contract": "`node build/check-docs.mjs`. Exits 0 if both graphs hold, 1 with a named report. Reads the front-matter header of every tracked .md document; the generated repo map (REPO-MAP.md) is excluded per the guide. Pure over the tree; imports nothing from the repo."
     },
     {
       "path": "build/check-registers.mjs",
@@ -1337,7 +1337,7 @@
       "path": "build/check-map.mjs",
       "type": "build",
       "group": null,
-      "role": "the typed-repository-map oracle. Assembles the node manifests, validates them, checks coverage both ways, DERIVES the import edges from the real source, verifies every edge against the trust-boundary invariants, checks the declared runtime flows for supporting evidence, and emits the generated map (docs/repo-map.generated.json + docs/repo-map.md).",
+      "role": "the typed-repository-map oracle. Assembles the node manifests, validates them, checks coverage both ways, DERIVES the import edges from the real source, verifies every edge against the trust-boundary invariants, checks the declared runtime flows for supporting evidence, and emits the generated map (docs/repo-map.generated.json + REPO-MAP.md at the root).",
       "contract": "`node build/check-map.mjs`. Exits 0 if everything holds, 1 with a named report. Writes the two generated artifacts each run; role and contract are parsed from module head comments."
     },
     {
@@ -1691,7 +1691,7 @@
       "contract": null
     },
     {
-      "path": "docs/repo-map.md",
+      "path": "REPO-MAP.md",
       "type": "doc",
       "group": null,
       "role": null,

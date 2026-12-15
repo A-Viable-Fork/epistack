@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GENERATED = ["vendor/gate/gate.bundle.js", "vendor/gate/snapshot.json", "vendor/eggs/reading.json", "vendor/covid/reading.json",
-  "vendor/lhc/reading.json", "vendor/demo/reading.json", "docs/repo-map.md", "docs/repo-map.generated.json", "submission.html"];
+  "vendor/lhc/reading.json", "vendor/demo/reading.json", "REPO-MAP.md", "docs/repo-map.generated.json", "submission.html"];
 const checks = readdirSync(join(ROOT, "build")).filter((f) => /^check-.*\.mjs$/.test(f) && f !== "check-all.mjs" && f !== "check-privacy.mjs").sort();
 const steps = [
   ["node", "build/check-privacy.mjs"],
