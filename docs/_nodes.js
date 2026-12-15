@@ -86,7 +86,7 @@ module.exports = [
     "type": "doc"
   },
   {
-    "path": "docs/repo-map.md",
+    "path": "REPO-MAP.md",
     "type": "doc"
   },
   {

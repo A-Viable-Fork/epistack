@@ -5,7 +5,7 @@
 //   forbids). The code chain is derived and checked for AGREEMENT with the real imports: every declared
 //   code edge is a real cross-directory import and every such import is declared.
 // Contract: `node build/check-docs.mjs`. Exits 0 if both graphs hold, 1 with a named report. Reads the
-//   front-matter header of every tracked .md document; the generated repo map (docs/repo-map.md) is
+//   front-matter header of every tracked .md document; the generated repo map (REPO-MAP.md) is
 //   excluded per the guide. Pure over the tree; imports nothing from the repo.
 // Invariant: the argument chain is authored (only symmetry is machine-checkable); the code chain is
 //   derived from imports, never hand-trusted. A missing backlink or an undeclared import fails the check.
@@ -29,7 +29,7 @@ function walk(dir, out = []) {
   }
   return out;
 }
-const EXCLUDE = new Set(["docs/repo-map.md", "docs/submission-overview.md"]); // outward-facing pages, outside the internal argument graph
+const EXCLUDE = new Set(["REPO-MAP.md", "docs/submission-overview.md"]); // outward-facing pages, outside the internal argument graph
 const docs = walk(ROOT).filter((d) => !EXCLUDE.has(d)).sort();
 
 // ---- parse the front-matter header of each document ----
