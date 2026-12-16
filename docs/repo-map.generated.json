@@ -1554,14 +1554,14 @@
       "path": "build/export-ndjson.mjs",
       "type": "build",
       "group": null,
-      "role": "prints one worked case (eggs, covid or lhc) as newline-delimited JSON, one line per claim and one per link, so a host outside this repository (the Firefox epistemic layer) can preload a case.",
-      "contract": "`node build/export-ndjson.mjs <eggs|covid|lhc>` writes to stdout {\"event\":\"claim\",\"id\",\"statement\",\"kind\",\"earned_grade\",\"store\"} for every claim in store order, then {\"event\":\"link\",\"from\",\"to\",\"kind\"} for every link; exportCase(name) -> [line object] for callers. The line shape is a proposal for the owner, not a ruled format."
+      "role": "prints one worked case (eggs, covid or lhc) as newline-delimited JSON, a header line, then one line per claim and one per link, so a host outside this repository (the Firefox epistemic layer) can preload a case.",
+      "contract": "`node build/export-ndjson.mjs <eggs|covid|lhc>` writes to stdout, in this order, {\"event\":\"export_header\",\"format\":\"epistack-case-ndjson/1\",\"case\",\"stores\":[{\"store\",\"state_hash\"}]}, {\"event\":\"claim\",\"identity\",\"statement\",\"kind\",\"earned_grade\",\"store\"} for every claim in store order, {\"event\":\"link\",\"from_identity\",\"to_identity\",\"link_kind\",\"support_group\"} for every link (support_group is null where the link record has none: only supports links carry one); exportCase(name) -> [line object]. The shape is the owner's ruling of 2026-12-16: keys named after epistack's record fields (kernel/schema/records.mjs), support_group kept on links, and a header with a format version and each store's state_hash, so a reader can tell which format and which store states it holds."
     },
     {
       "path": "build/check-export-ndjson.mjs",
       "type": "build",
       "group": null,
-      "role": "the oracle for build/export-ndjson.mjs: each exported case carries every claim and link of the matching bottom-up federation member exactly once, each claim's earned grade equals the kernel's read over that member, the claim count equals the federation profile's total, and the output is stable.",
+      "role": "the oracle for build/export-ndjson.mjs: each exported case carries every claim and link of the matching bottom-up federation member exactly once, each claim's earned grade equals the kernel's read over that member, the claim count equals the federation profile's total, the first line is a header naming the format and each store's state_hash, every line has the ruled keys, and the output is stable.",
       "contract": "`node build/check-export-ndjson.mjs` exits non-zero on any failure. Builds the cases through their own builds and the federation through build/bottomup-build.mjs; the corpus is not touched."
     },
     {
