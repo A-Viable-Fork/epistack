@@ -1,8 +1,13 @@
 // Role: checks that the kernel paths a browser host would load are portable: the import closure of
-//   kernel/gate/gate.mjs and of every kernel/analysis/*.mjs uses no Node-only surface, and the gate
-//   gives the same receipt inside a node:worker_threads Worker as on the main thread.
+//   api/client-api.mjs (the propose/read seam a browser loads), of kernel/gate/gate.mjs and of every
+//   kernel/analysis/*.mjs uses no Node-only surface, and the gate gives the same receipt inside a
+//   node:worker_threads Worker as on the main thread. It also reports, without failing, each classic
+//   script in kernel/analysis/ that carries a CommonJS fallback (today kernel/analysis/gaps.js): such a
+//   file runs in a browser only as a <script> tag reading its dependencies as globals, and cannot be
+//   imported as an ES module. Changing that file is separate work; this check names it.
 // Contract: `node build/check-kernel-portable.mjs`. Exits 0 when the closure is clean and the two runs
 //   match byte for byte; exits 1 naming each offending file and line, or the first differing byte.
+//   Reported findings print under "FINDING" and never change the exit code.
 // Invariant: read-only. A Node Worker still has Node's globals, so the worker run shows the gate runs
 //   off the main thread with no shared state; the static scan is what bears on a browser. Neither is a
 //   run in a browser.
@@ -45,7 +50,7 @@ if (!isMainThread) {
 } else {
   const fails = [];
   // --- static: the import closure and its Node-only surface ---
-  const roots = ["kernel/gate/gate.mjs", ...readdirSync(join(ROOT, "kernel/analysis")).filter((f) => f.endsWith(".mjs")).sort().map((f) => `kernel/analysis/${f}`)];
+  const roots = ["api/client-api.mjs", "kernel/gate/gate.mjs", ...readdirSync(join(ROOT, "kernel/analysis")).filter((f) => f.endsWith(".mjs")).sort().map((f) => `kernel/analysis/${f}`)];
   const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
   const IMPORT = /(?:^|[;\s])(?:import|export)\s[^;'"`]*?\bfrom\s*["']([^"']+)["']|(?:^|[;\s])import\s*["']([^"']+)["']/gm;
   const RULES = [
@@ -79,6 +84,19 @@ if (!isMainThread) {
   }
   console.log(`closure: ${seen.size} files from ${roots.length} roots`);
   if (process.argv.includes("--list")) for (const f of [...seen].sort()) console.log("  " + f);
+  // --- reported, not failing: classic scripts in kernel/analysis/ with a CommonJS fallback ---
+  // Such a file picks require()/module.exports under Node and globals in a browser, so a browser host
+  // can load it only as a <script> tag that reads its dependencies off the global object, and an ES
+  // module (or a module Worker) importing it gets no exports. Recorded here so it stays visible until
+  // the file is changed in its own PR.
+  const findings = [];
+  for (const f of readdirSync(join(ROOT, "kernel/analysis")).filter((n) => n.endsWith(".js")).sort()) {
+    const rel = `kernel/analysis/${f}`;
+    strip(readFileSync(join(ROOT, rel), "utf8")).split("\n").forEach((line, i) => {
+      if (/\btypeof\s+module\b|\bmodule\.exports\b|\brequire\s*\(/.test(line)) findings.push(`${rel}:${i + 1}: CommonJS fallback (classic script; not importable as an ES module)`);
+    });
+  }
+  if (findings.length) { console.log(`FINDING (reported, not failing) ${findings.length}`); for (const f of findings) console.log("  " + f); }
   // --- dynamic: the same fixture on the main thread and in a Worker ---
   try {
     const main = await runFixture();

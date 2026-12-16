@@ -945,8 +945,8 @@
       "path": "build/check-kernel-portable.mjs",
       "type": "build",
       "group": null,
-      "role": "checks that the kernel paths a browser host would load are portable: the import closure of kernel/gate/gate.mjs and of every kernel/analysis/*.mjs uses no Node-only surface, and the gate gives the same receipt inside a node:worker_threads Worker as on the main thread.",
-      "contract": "`node build/check-kernel-portable.mjs`. Exits 0 when the closure is clean and the two runs match byte for byte; exits 1 naming each offending file and line, or the first differing byte."
+      "role": "checks that the kernel paths a browser host would load are portable: the import closure of api/client-api.mjs (the propose/read seam a browser loads), of kernel/gate/gate.mjs and of every kernel/analysis/*.mjs uses no Node-only surface, and the gate gives the same receipt inside a node:worker_threads Worker as on the main thread. It also reports, without failing, each classic script in kernel/analysis/ that carries a CommonJS fallback (today kernel/analysis/gaps.js): such a file runs in a browser only as a <script> tag reading its dependencies as globals, and cannot be imported as an ES module. Changing that file is separate work; this check names it.",
+      "contract": "`node build/check-kernel-portable.mjs`. Exits 0 when the closure is clean and the two runs match byte for byte; exits 1 naming each offending file and line, or the first differing byte. Reported findings print under \"FINDING\" and never change the exit code."
     },
     {
       "path": "build/check-characterized-gaps.mjs",
