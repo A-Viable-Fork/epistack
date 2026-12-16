@@ -1,6 +1,6 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 243,
+  "nodeCount": 244,
   "edgeCount": 590,
   "nodes": [
     {
@@ -940,6 +940,13 @@
       "group": null,
       "role": "the v3 gate kernel's oracle (intake data model v3). Runs the acceptance suite phase by phase; the tests are the deliverable as much as the code, because the core is trusted only because it is mechanically checkable. Phase A: the canonical form, the records, the confidence order, the reference tables.",
       "contract": "`node build/check-gate.mjs`. Exits 0 if every assertion holds, 1 with a report. Imports only kernel v3 modules and Node's standard library."
+    },
+    {
+      "path": "build/check-kernel-portable.mjs",
+      "type": "build",
+      "group": null,
+      "role": "checks that the kernel paths a browser host would load are portable: the import closure of kernel/gate/gate.mjs and of every kernel/analysis/*.mjs uses no Node-only surface, and the gate gives the same receipt inside a node:worker_threads Worker as on the main thread.",
+      "contract": "`node build/check-kernel-portable.mjs`. Exits 0 when the closure is clean and the two runs match byte for byte; exits 1 naming each offending file and line, or the first differing byte."
     },
     {
       "path": "build/check-characterized-gaps.mjs",

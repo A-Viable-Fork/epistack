@@ -213,6 +213,7 @@ The layers and their dependency direction (design axiom T0-2): `periphery -> api
 | `build/bundle.js` | the deliverable build. Inlines the data + engine + view modules back into |
 | `build/check-gaps.mjs` | the gap detector's oracle. Tests each predicate in isolation on fixtures, then runs the |
 | `build/check-gate.mjs` | the v3 gate kernel's oracle (intake data model v3). Runs the acceptance suite phase by |
+| `build/check-kernel-portable.mjs` | the kernel portability check: the import closure of the gate and the analysis modules uses no Node-only surface, and the gate gives the same receipt in a Worker as on the main thread |
 | `build/check-characterized-gaps.mjs` | the characterized-gaps oracle (Prompt 18): the closing-condition record, the capping transfer, the gap category, the three-way distinction, determinism, and the contract exposure |
 | `build/check-composition.mjs` | the composition-layer oracle (Prompt 19): the citation copies the domain grade, the grounding transfer folds the min with the settled-collapse, a forum-band citation carries the forum value, and staleness leaves the record intact |
 | `build/check-algebra.mjs` | the kernel-algebra oracle: closure, the governing law on fuzzed pairs (compose floors every crossed claim, project never lifts, diff asserts nothing unread), compose associativity up to hash and project distributing over compose with the grade-band boundary characterized, diff correctness, and the eggs composite-versus-join exhibit |
