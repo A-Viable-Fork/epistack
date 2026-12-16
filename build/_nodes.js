@@ -448,5 +448,13 @@ module.exports = [
   {
     "path": "build/check-question.mjs",
     "type": "build"
+  },
+  {
+    "path": "build/export-ndjson.mjs",
+    "type": "build"
+  },
+  {
+    "path": "build/check-export-ndjson.mjs",
+    "type": "build"
   }
 ];

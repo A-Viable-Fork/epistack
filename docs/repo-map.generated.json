@@ -1,7 +1,7 @@
 {
   "generated": "build/check-map.mjs -- do not edit; regenerate with `node build/check-map.mjs`",
-  "nodeCount": 244,
-  "edgeCount": 590,
+  "nodeCount": 246,
+  "edgeCount": 597,
   "nodes": [
     {
       "path": "kernel/analysis/gaps.js",
@@ -1556,6 +1556,20 @@
       "group": null,
       "role": "the oracle for the question vocabulary and citation roles (inbound docket IN-011 and IN-012, ruled Q6): a shared `question` kind at ceiling ungraded; a `becomes` link by which a claim becomes, or partly becomes, a question, carrying an optional `part`; and `role` on any link as a hashed extension no grade fold reads. Modelled on build/check-comment.mjs: none of the three moves a grade.",
       "contract": "`node build/check-question.mjs` exits non-zero on any failure. Invented fixtures; imports the kernel, the glossary and the shared subtree."
+    },
+    {
+      "path": "build/export-ndjson.mjs",
+      "type": "build",
+      "group": null,
+      "role": "prints one worked case (eggs, covid or lhc) as newline-delimited JSON, a header line, then one line per claim and one per link, so a host outside this repository (the Firefox epistemic layer) can preload a case.",
+      "contract": "`node build/export-ndjson.mjs <eggs|covid|lhc>` writes to stdout, in this order, {\"event\":\"export_header\",\"format\":\"epistack-case-ndjson/1\",\"case\",\"stores\":[{\"store\",\"state_hash\"}]}, {\"event\":\"claim\",\"identity\",\"statement\",\"kind\",\"earned_grade\",\"store\"} for every claim in store order, {\"event\":\"link\",\"from_identity\",\"to_identity\",\"link_kind\",\"support_group\"} for every link (support_group is null where the link record has none: only supports links carry one); exportCase(name) -> [line object]. The shape is the owner's ruling of 2026-12-16: keys named after epistack's record fields (kernel/schema/records.mjs), support_group kept on links, and a header with a format version and each store's state_hash, so a reader can tell which format and which store states it holds."
+    },
+    {
+      "path": "build/check-export-ndjson.mjs",
+      "type": "build",
+      "group": null,
+      "role": "the oracle for build/export-ndjson.mjs: each exported case carries every claim and link of the matching bottom-up federation member exactly once, each claim's earned grade equals the kernel's read over that member, the claim count equals the federation profile's total, the first line is a header naming the format and each store's state_hash, every line has the ruled keys, and the output is stable.",
+      "contract": "`node build/check-export-ndjson.mjs` exits non-zero on any failure. Builds the cases through their own builds and the federation through build/bottomup-build.mjs; the corpus is not touched."
     },
     {
       "path": "docs/document-style-guide.md",
@@ -3471,6 +3485,34 @@
       "toLayer": "build"
     },
     {
+      "from": "build/check-export-ndjson.mjs",
+      "to": "build/bottomup-build.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "build"
+    },
+    {
+      "from": "build/check-export-ndjson.mjs",
+      "to": "build/export-ndjson.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "build"
+    },
+    {
+      "from": "build/check-export-ndjson.mjs",
+      "to": "kernel/store/decay.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "kernel"
+    },
+    {
+      "from": "build/check-export-ndjson.mjs",
+      "to": "api/federation-read.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "api"
+    },
+    {
       "from": "build/check-federation-profile.mjs",
       "to": "build/bottomup-build.mjs",
       "type": "imports",
@@ -4848,6 +4890,27 @@
       "type": "imports",
       "fromLayer": "build",
       "toLayer": "kernel"
+    },
+    {
+      "from": "build/export-ndjson.mjs",
+      "to": "build/eggs-build.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "build"
+    },
+    {
+      "from": "build/export-ndjson.mjs",
+      "to": "build/covid-build.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "build"
+    },
+    {
+      "from": "build/export-ndjson.mjs",
+      "to": "build/lhc-build.mjs",
+      "type": "imports",
+      "fromLayer": "build",
+      "toLayer": "build"
     },
     {
       "from": "build/fork-demo.mjs",

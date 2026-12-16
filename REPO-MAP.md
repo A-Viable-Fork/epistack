@@ -8,7 +8,7 @@ periphery  ->  api  ->  kernel        corpora = pure data (no code imports out)
    (fallible)   (membrane)  (trusted)     build -> any layer
 ```
 
-Nodes: 244. Import edges: 549. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
+Nodes: 246. Import edges: 556. Runtime flow edges: 41. All import edges satisfy the invariants (kernel<-kernel, api<-{kernel,api}, periphery never imports kernel directly).
 
 ## Import edges (what feeds what), by source layer
 
@@ -275,6 +275,10 @@ Nodes: 244. Import edges: 549. Runtime flow edges: 41. All import edges satisfy 
 - `build/check-eggs.mjs` -> `kernel/composition/transfer.mjs`  *(build -> kernel)*
 - `build/check-eggs.mjs` -> `kernel/composition/vocabulary.mjs`  *(build -> kernel)*
 - `build/check-eggs.mjs` -> `kernel/schema/confidence.mjs`  *(build -> kernel)*
+- `build/check-export-ndjson.mjs` -> `api/federation-read.mjs`  *(build -> api)*
+- `build/check-export-ndjson.mjs` -> `build/bottomup-build.mjs`  *(build -> build)*
+- `build/check-export-ndjson.mjs` -> `build/export-ndjson.mjs`  *(build -> build)*
+- `build/check-export-ndjson.mjs` -> `kernel/store/decay.mjs`  *(build -> kernel)*
 - `build/check-federation-profile.mjs` -> `api/federation-read.mjs`  *(build -> api)*
 - `build/check-federation-profile.mjs` -> `build/bottomup-build.mjs`  *(build -> build)*
 - `build/check-federation-profile.mjs` -> `kernel/composition/profiles.mjs`  *(build -> kernel)*
@@ -472,6 +476,9 @@ Nodes: 244. Import edges: 549. Runtime flow edges: 41. All import edges satisfy 
 - `build/eggs-build.mjs` -> `kernel/store/state.mjs`  *(build -> kernel)*
 - `build/emit-snapshot.mjs` -> `build/vendor-kernel.mjs`  *(build -> build)*
 - `build/emit-snapshot.mjs` -> `kernel/schema/canonical.mjs`  *(build -> kernel)*
+- `build/export-ndjson.mjs` -> `build/covid-build.mjs`  *(build -> build)*
+- `build/export-ndjson.mjs` -> `build/eggs-build.mjs`  *(build -> build)*
+- `build/export-ndjson.mjs` -> `build/lhc-build.mjs`  *(build -> build)*
 - `build/fork-demo.mjs` -> `corpora/_primitives/primitives.js`  *(build -> corpus)*
 - `build/fork-demo.mjs` -> `corpora/_shared/atlas/atlas.js`  *(build -> corpus)*
 - `build/fork-demo.mjs` -> `corpora/_shared/forks.js`  *(build -> corpus)*
