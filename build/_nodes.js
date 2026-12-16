@@ -24,6 +24,10 @@ module.exports = [
     "type": "build"
   },
   {
+    "path": "build/check-kernel-portable.mjs",
+    "type": "build"
+  },
+  {
     "path": "build/check-characterized-gaps.mjs",
     "type": "build"
   },
